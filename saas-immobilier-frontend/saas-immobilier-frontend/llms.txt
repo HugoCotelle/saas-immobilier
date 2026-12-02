@@ -1,6 +1,6 @@
 # Zelyro
 
-> Zelyro est un logiciel en ligne (SaaS) pour agences immobilières en France. Il détecte les demandes de contact SeLoger et Leboncoin reçues par e-mail, note chaque prospect sur 100 avec des règles explicites, le rapproche des biens du portefeuille (vente et location) et organise son suivi jusqu'à la signature. Il complète le logiciel ou le CRM de l'agence ; ce n'est pas un CRM complet et il ne diffuse pas les annonces. Tarifs : 29 €, 49 € ou 79 € HT par mois selon le forfait. Société : Zelyro SAS, 59 rue de Ponthieu, 75008 Paris. Contact : contact@zelyro.fr.
+> Zelyro est un logiciel en ligne (SaaS) pour agences immobilières en France. Il détecte les demandes de contact SeLoger et Leboncoin reçues par e-mail, note chaque prospect sur 100 avec des règles explicites, le rapproche des biens du portefeuille (vente et location) et organise son suivi jusqu'à la signature. Il complète le logiciel ou le CRM de l'agence ; ce n'est pas un CRM complet et il ne diffuse pas les annonces. Tarifs : 59 €, 99 € ou 149 € HT par mois selon le forfait. Société : Zelyro SAS, 59 rue de Ponthieu, 75008 Paris. Contact : contact@zelyro.fr.
 
 La qualification et le score de correspondance reposent sur des règles de calcul lisibles. L'intelligence artificielle sert uniquement à lire le texte d'un mail pour en extraire les informations d'un prospect ; cette fonction est facultative.
 
@@ -15,7 +15,7 @@ La qualification et le score de correspondance reposent sur des règles de calcu
 
 ## Prix
 
-- [Tarifs](https://www.zelyro.fr/tarifs.html): trois forfaits (Essentiel 29 € HT/mois, Agence 49 € HT/mois, Réseau 79 € HT/mois), quotas, réductions d'engagement.
+- [Tarifs](https://www.zelyro.fr/tarifs.html): trois forfaits (Essentiel 59 € HT/mois, Agence 99 € HT/mois, Réseau 149 € HT/mois), quotas, réductions d'engagement.
 
 ## Informations légales et données
 
