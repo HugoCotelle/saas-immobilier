@@ -28,9 +28,9 @@ SITE = "https://www.zelyro.fr"
 # Identique à la page tarifs.html : si vous changez un prix là-bas, changez-le ici
 # et relancez le script (un nouveau tarif est créé, l'ancien reste pour les abonnés actuels).
 FORFAITS = (
-    ("essentiel", "Essentiel", 79, 75, 853),
-    ("agence", "Agence", 199, 189, 2149),
-    ("reseau", "Réseau", 449, 427, 4849),
+    ("essentiel", "Essentiel", 29, 27.55, 313.2),
+    ("agence", "Agence", 49, 46.55, 529.2),
+    ("reseau", "Réseau", 79, 75.05, 853.2),
 )
 PRIX_SIEGE = 15  # compte utilisateur supplémentaire, € HT / mois
 EVENEMENTS_WEBHOOK = [
@@ -39,6 +39,9 @@ EVENEMENTS_WEBHOOK = [
     "customer.subscription.updated",
     "customer.subscription.deleted",
     "invoice.payment_failed",
+    "charge.refunded",
+    "charge.dispute.created",
+    "charge.dispute.closed",
 ]
 
 
@@ -52,16 +55,16 @@ def produit(nom, code):
 def tarif(produit_id, cle, euros, intervalle, libelle):
     existant = stripe.Price.list(lookup_keys=[cle], active=True, limit=1).to_dict().get("data")
     if existant:
-        if existant[0]["unit_amount"] != euros * 100:
+        if existant[0]["unit_amount"] != round(euros * 100):
             print(f"  ! {cle} existe déjà à {existant[0]['unit_amount'] / 100:g} € (voulu : {euros} €). "
                   "Désactivez-le dans Stripe puis relancez pour le recréer.")
         else:
             print(f"  = {cle} (déjà là)")
         return
-    stripe.Price.create(product=produit_id, unit_amount=euros * 100, currency="eur",
+    stripe.Price.create(product=produit_id, unit_amount=round(euros * 100), currency="eur",
                         recurring={"interval": intervalle}, lookup_key=cle, nickname=libelle,
                         tax_behavior="exclusive")
-    print(f"  + {cle} : {euros} € HT / {'an' if intervalle == 'year' else 'mois'}")
+    print(f"  + {cle} : {euros:g} € HT / {'an' if intervalle == 'year' else 'mois'}")
 
 
 def taux_tva():
@@ -98,6 +101,10 @@ def portail(variante, avec_resiliation):
 def webhook(url):
     for w in stripe.WebhookEndpoint.list(limit=100).auto_paging_iter():
         if w.url == url:
+            # Le webhook existe déjà : on complète sa liste d'événements (nouveaux événements suivis).
+            if set(w.enabled_events or []) != set(EVENEMENTS_WEBHOOK) and "*" not in (w.enabled_events or []):
+                stripe.WebhookEndpoint.modify(w.id, enabled_events=EVENEMENTS_WEBHOOK)
+                print("  ~ webhook existant : liste d'événements mise à jour")
             return w.id, None
     w = stripe.WebhookEndpoint.create(url=url, enabled_events=EVENEMENTS_WEBHOOK,
                                       description="Zelyro : abonnements")
