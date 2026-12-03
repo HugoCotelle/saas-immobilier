@@ -28,11 +28,11 @@ SITE = "https://www.zelyro.fr"
 # Identique à la page tarifs.html : si vous changez un prix là-bas, changez-le ici
 # et relancez le script (un nouveau tarif est créé, l'ancien reste pour les abonnés actuels).
 FORFAITS = (
-    ("essentiel", "Essentiel", 29, 27.55, 313.2),
-    ("agence", "Agence", 49, 46.55, 529.2),
-    ("reseau", "Réseau", 79, 75.05, 853.2),
+    ("essentiel", "Essentiel", 59, 56.05, 637.2),
+    ("agence", "Agence", 99, 94.05, 1069.2),
+    ("reseau", "Réseau", 149, 141.55, 1609.2),
 )
-PRIX_SIEGE = 15  # compte utilisateur supplémentaire, € HT / mois
+PRIX_SIEGE = 5  # compte utilisateur supplémentaire, € HT / mois
 EVENEMENTS_WEBHOOK = [
     "checkout.session.completed",
     "customer.subscription.created",
