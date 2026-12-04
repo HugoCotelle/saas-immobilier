@@ -861,3 +861,52 @@ html:not(.anim) .fp-go{--y:-150px}html:not(.anim) .fp-jaune{--y:-50px}html:not(.
 .heros-sur{display:flex;align-items:center;gap:10px;margin:0 0 18px;font-family:var(--titre);font-weight:700;font-size:13px;line-height:1.4;letter-spacing:.08em;text-transform:uppercase;color:var(--encre)}
 .heros-sur::before{content:"";flex:none;width:9px;height:9px;background:var(--laiton);transform:rotate(45deg);box-shadow:0 0 0 1.5px var(--encre)}
 @media (max-width:600px){.heros-sur{font-size:12px;letter-spacing:.06em}}
+
+/* ===== Allègement de l'accueil (décembre 2026) ===== */
+/* Simulateur : hypothèses repliables */
+.simu-hyp{margin-top:6px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--ligne);background:var(--creme-2)}
+.simu-hyp>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;font-weight:700;font-size:16px;color:var(--encre)}
+.simu-hyp>summary::-webkit-details-marker{display:none}
+.simu-hyp>summary::after{content:"+";font-family:var(--titre);font-size:22px;line-height:1;color:var(--encre-2);transition:transform .25s}
+.simu-hyp[open]>summary::after{content:"\2212"}
+.simu-hyp>summary:focus-visible{outline:3px solid var(--encre);outline-offset:2px;border-radius:6px}
+.simu-hyp-note{margin:0 20px 12px;font-size:14.5px;color:var(--gris)}
+.simu-hyp .champ{margin:0 12px 10px;background:var(--creme)}
+.simu-hyp .champ:last-child{margin-bottom:14px}
+
+/* Résumé des fonctions (accueil) */
+.res-grille{list-style:none;padding:0;margin:40px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.res-carte{display:flex;flex-direction:column;gap:10px;background:var(--creme-2);border-radius:24px;padding:28px 26px 24px;box-shadow:inset 0 0 0 1px var(--ligne)}
+.res-n{font-family:var(--titre);font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--gris)}
+.res-carte h3{font-family:var(--titre);font-size:clamp(24px,2.4vw,30px);line-height:1.1;margin:0}
+.res-carte p{margin:0;color:var(--encre-2);font-size:17px}
+.res-lien{margin-top:auto;padding-top:10px;display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--encre);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.res-lien svg{width:16px;height:16px}
+.res-lien:hover{text-decoration-color:var(--laiton)}
+.res-plus{margin:28px auto 0;max-width:760px;text-align:center;color:var(--encre-2);font-size:16.5px}
+.res-plus a{font-weight:700;color:var(--encre);text-underline-offset:3px}
+
+/* Offres en bref : pas de curseur ni de bouton par carte */
+.tarifs .forfait .f-pour{margin-bottom:6px}
+.tarifs .forfait ul:last-child{margin-bottom:0}
+
+/* Page À propos */
+.apropos-hero{padding-top:clamp(56px,8vw,104px)}
+.apropos-hero h1{font-family:var(--titre);font-size:clamp(36px,5vw,64px);line-height:1.04;letter-spacing:-.02em}
+.apropos-hero h1 em{font-style:normal;background:linear-gradient(transparent 62%,var(--laiton) 62%);padding:0 .1em}
+.principes{list-style:none;padding:0;margin:36px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.principe{background:var(--creme-2);border-radius:24px;padding:26px 24px;box-shadow:inset 0 0 0 1px var(--ligne)}
+.principe h3{font-family:var(--titre);font-size:22px;line-height:1.15;margin:0 0 8px}
+.principe p{margin:0;color:var(--encre-2);font-size:16.5px}
+.equipe{list-style:none;padding:0;margin:36px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.membre{background:var(--creme-2);border-radius:24px;padding:28px 26px;box-shadow:inset 0 0 0 1px var(--ligne)}
+.membre h3{font-family:var(--titre);font-size:26px;line-height:1.1;margin:0}
+.membre .role{margin:4px 0 14px;font-weight:700;color:var(--gris);font-size:15px;letter-spacing:.02em}
+.membre p{margin:0 0 10px;color:var(--encre-2);font-size:16.5px}
+.a-completer{display:block;padding:10px 14px;border:2px dashed #C9A100;background:#FFF8D6;color:#4A3B00;border-radius:6px;font-size:15px;font-weight:600}
+.apropos-societe{max-width:760px;color:var(--encre-2)}
+.apropos-societe dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 22px;margin:18px 0 0}
+.apropos-societe dt{font-weight:700;color:var(--encre)}
+.apropos-societe dd{margin:0}
+@media (max-width:900px){.res-grille,.principes,.equipe{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.apropos-societe dl{grid-template-columns:minmax(0,1fr)}.apropos-societe dt{margin-top:8px}}

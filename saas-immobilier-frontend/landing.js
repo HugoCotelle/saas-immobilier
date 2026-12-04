@@ -682,6 +682,8 @@
             $('#o-transfo').textContent = nf(transfo * 100, 1) + ' %';
             $('#o-commission').textContent = nf(commission) + ' € HT';
             ids.forEach(plein);
+            var hyp = $('#r-hyp');
+            if (hyp) hyp.textContent = 'Hypothèses retenues : ' + nf(perdues * 100) + ' % des demandes restent sans suite, ' + nf(rattr * 100) + ' % seraient rattrapées par un suivi organisé, ' + nf(transfo * 100, 1) + ' % des demandes suivies finissent en vente, forfait à ' + nf(mensuel) + ' € HT par mois. Valeurs indicatives, pas une promesse de résultat.';
             $('#r-perdues').textContent = nf(sansSuite, 1);
             $('#r-rattrapees').textContent = nf(rattrapees, 1);
             $('#r-ventes').textContent = nf(ventes, 1);

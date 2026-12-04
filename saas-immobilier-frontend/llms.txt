@@ -6,6 +6,7 @@ La qualification et le score de correspondance reposent sur des règles de calcu
 
 ## Produit
 
+- [Fonctionnalités](https://www.zelyro.fr/fonctionnalites.html): le détail des fonctions (qualification, rapprochement, estimation, suivi, réception des demandes, sécurité des données).
 - [Logiciel pour agence immobilière](https://www.zelyro.fr/logiciel-agence-immobiliere.html): ce que fait Zelyro, ce qu'il ne fait pas, forfaits et FAQ.
 - [Qualification des prospects immobiliers](https://www.zelyro.fr/qualification-prospects-immobiliers.html): le score sur 100, ses critères et ses raisons affichées.
 - [Rapprochement prospects et biens](https://www.zelyro.fr/rapprochement-prospects-biens.html): le score de correspondance entre prospects et biens, en vente comme en location.
@@ -16,6 +17,10 @@ La qualification et le score de correspondance reposent sur des règles de calcu
 ## Prix
 
 - [Tarifs](https://www.zelyro.fr/tarifs.html): trois forfaits (Essentiel 59 € HT/mois, Agence 99 € HT/mois, Réseau 149 € HT/mois), quotas, réductions d'engagement.
+
+## À propos
+
+- [À propos de Zelyro](https://www.zelyro.fr/a-propos.html): la société, l'équipe et les principes du produit.
 
 ## Informations légales et données
 
