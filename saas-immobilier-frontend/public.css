@@ -1103,3 +1103,11 @@ body.lp-demo { padding-bottom: 0; }
   .site-header .btn-sm{padding:0 14px;font-size:14px}
 }
 .site-header .logo::before{background:#4A504C}
+
+/* ===== Page Tarifs : bandeau d'introduction ===== */
+.legal-hero.tarifs-hero{background:var(--bg);border-bottom:0;padding:clamp(44px,7vw,92px) 0 clamp(4px,1.5vw,16px)}
+.tarifs-hero h1{font-size:clamp(36px,5.2vw,64px);line-height:1.04;letter-spacing:-.03em;margin-bottom:26px;max-width:15em}
+.tarifs-hero h1 em{font-style:normal;background:linear-gradient(transparent 62%,var(--laiton) 62%);padding:0 .1em}
+.tarifs-modes{list-style:none;display:flex;flex-wrap:wrap;gap:10px;margin:0 0 24px;padding:0}
+.tarifs-modes li{padding:9px 16px;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line-strong);font-size:15px;font-weight:600;color:var(--ink)}
+.tarifs-hero .tarifs-intro{max-width:40em;font-size:18px;line-height:1.65}

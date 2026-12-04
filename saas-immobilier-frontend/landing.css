@@ -915,3 +915,5 @@ html:not(.anim) .fp-go{--y:-150px}html:not(.anim) .fp-jaune{--y:-50px}html:not(.
 .equipe-contact p{margin:0;max-width:520px;color:var(--encre-2);font-size:17px}
 .membre-photo{display:block;width:132px;height:132px;object-fit:cover;border-radius:50%;margin:0 0 18px;box-shadow:0 0 0 1px var(--ligne);background:var(--creme)}
 @media (max-width:600px){.membre-photo{width:112px;height:112px}}
+.pourquoi{max-width:760px;margin-top:22px}
+.pourquoi p{margin:0 0 16px;color:var(--encre-2);font-size:18px;line-height:1.65}
