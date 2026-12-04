@@ -3401,9 +3401,17 @@ def normaliser(txt):
     return "".join(c for c in t if unicodedata.category(c) != "Mn").strip()
 
 
+# Un numéro d'arrondissement s'écrit « 11 », « 11e », « 11eme », « 1er » : tous doivent être reconnus.
+_NUMERO_ARRONDISSEMENT = re.compile(r"\d{1,2}(?:er|e|eme)?")
+
+
+def _est_numero_arrondissement(mot):
+    return bool(_NUMERO_ARRONDISSEMENT.fullmatch(mot))
+
+
 def ville_de(secteur):
-    """« Paris 15 » -> « paris ». « Lyon » -> « lyon »."""
-    mots = [m for m in normaliser(secteur).split() if not m.isdigit()]
+    """« Paris 15 » ou « Paris 15e » -> « paris ». « Lyon » -> « lyon »."""
+    mots = [m for m in normaliser(secteur).split() if not _est_numero_arrondissement(m)]
     return " ".join(mots)
 
 
@@ -3415,8 +3423,8 @@ PREFIXES_ARRONDISSEMENT = {"paris": "750", "lyon": "690", "marseille": "130"}
 def code_postal_arrondissement(secteur):
     """« Paris 15 » -> « 75015 ». Renvoie None si non applicable."""
     mots = normaliser(secteur).split()
-    chiffres = [m for m in mots if m.isdigit()]
-    ville = " ".join(m for m in mots if not m.isdigit())
+    chiffres = [re.match(r"\d+", m).group() for m in mots if _est_numero_arrondissement(m)]
+    ville = " ".join(m for m in mots if not _est_numero_arrondissement(m))
     prefixe = PREFIXES_ARRONDISSEMENT.get(ville)
     if not prefixe or not chiffres:
         return None
