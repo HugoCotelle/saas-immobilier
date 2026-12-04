@@ -1067,3 +1067,15 @@ body.lp-demo { padding-bottom: 0; }
     .lp-demo .lp-entete-cta { padding: 8px 12px; font-size: 13.5px; }
 }
 @media (prefers-reduced-motion: reduce) { .lp-sticky { transition: none; } }
+
+/* ===== En-tête aligné sur celui de l'accueil (décembre 2026) ===== */
+.site-nav{gap:20px}
+.site-nav a{padding:6px 0}
+@media (min-width:901px){
+  .site-nav a.actif::after{transform:scaleX(1)}
+  .site-header{padding:0}
+  .site-header .header-content{max-width:1200px;min-height:76px;gap:22px;padding-inline:clamp(20px,4vw,48px)}
+}
+.pub .site-header .site-nav a:not(.btn):not(.nav-demo){font-weight:600;font-size:15.5px;color:var(--ink-2)}
+.pub .site-header .site-nav a:not(.btn):not(.nav-demo):hover,.pub .site-header .site-nav a.actif{color:var(--ink)}
+@media (min-width:901px){.site-header .btn-sm{min-height:42px;padding:0 18px;display:inline-flex;align-items:center;font-size:15px}}
