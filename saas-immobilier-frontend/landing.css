@@ -917,3 +917,33 @@ html:not(.anim) .fp-go{--y:-150px}html:not(.anim) .fp-jaune{--y:-50px}html:not(.
 @media (max-width:600px){.membre-photo{width:112px;height:112px}}
 .pourquoi{max-width:760px;margin-top:22px}
 .pourquoi p{margin:0 0 16px;color:var(--encre-2);font-size:18px;line-height:1.65}
+
+/* ===== Simulateur : colonnes équilibrées (décembre 2026) ===== */
+.simu-grille{grid-template-areas:"form result" "lecture result";grid-template-rows:auto 1fr;row-gap:14px}
+.simu-form{grid-area:form}
+.simu-resultat{grid-area:result;align-self:stretch;display:flex;flex-direction:column}
+.simu-resultat .sr-graph{margin-top:auto;padding-top:18px}
+.simu-lecture{grid-area:lecture;padding:22px 22px 6px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--ligne);background:var(--creme-2)}
+.simu-lecture-titre{margin:0 0 14px;font-family:var(--titre);font-weight:700;font-size:18px;letter-spacing:-.01em}
+.simu-lecture ol{list-style:none;margin:0;padding:0;counter-reset:lec}
+.simu-lecture li{counter-increment:lec;position:relative;padding:0 0 16px 42px;font-size:15.5px;line-height:1.5;color:var(--encre-2)}
+.simu-lecture li::before{content:counter(lec);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--profond);color:var(--laiton);font-family:var(--titre);font-weight:700;font-size:14px;display:grid;place-items:center}
+.simu-lecture strong{color:var(--encre)}
+.simu-cta{grid-area:cta;align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:10px;padding:24px;border-radius:6px;background:var(--profond);color:var(--sur-sombre)}
+.simu-cta p{margin:0;color:var(--sur-sombre-2);font-size:15.5px}
+.simu-cta .simu-cta-titre{font-family:var(--titre);font-weight:700;font-size:20px;line-height:1.2;color:var(--sur-sombre)}
+.simu-cta .btn{margin-top:6px}
+.simu-seuil{margin-top:clamp(20px,3vw,32px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px clamp(24px,4vw,56px);align-items:center;padding:22px 24px;border-radius:6px;background:var(--creme-2);box-shadow:inset 0 0 0 1px var(--ligne)}
+.simu-seuil p{margin:0}
+.simu-seuil-titre{font-size:14px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--gris);margin-bottom:6px!important}
+.simu-seuil #r-seuil{font-family:var(--titre);font-weight:600;font-size:clamp(18px,2vw,22px);line-height:1.3;color:var(--encre)}
+.simu-seuil-note{font-size:14.5px;color:var(--gris)}
+@media (max-width:960px){
+  .simu-grille{grid-template-areas:"form" "result" "lecture";grid-template-rows:none}
+  .simu-seuil{grid-template-columns:minmax(0,1fr)}
+}
+.simu-seuil-droite{display:grid;gap:10px;justify-items:start}
+.simu-seuil-cta{font-size:15.5px;color:var(--encre-2)}
+.simu-seuil .btn-sombre{background:var(--profond);color:var(--sur-sombre);border-color:var(--profond)}
+.simu-seuil-note{margin-top:10px!important}
+.simu-seuil-droite{align-content:center}

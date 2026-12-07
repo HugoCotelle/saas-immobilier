@@ -329,6 +329,14 @@
                     </div>
                 </details>
             </form>
+            <aside class="simu-lecture" aria-label="Comment lire ce résultat">
+                <p class="simu-lecture-titre">Comment lire ce résultat</p>
+                <ol>
+                    <li><strong>Demandes sans suite.</strong> Celles qui n’obtiennent pas de réponse à temps, faute de priorité claire parmi toutes les demandes reçues.</li>
+                    <li><strong>Demandes rattrapées.</strong> La part qu’un suivi organisé, avec un score et un rappel au bon moment, permet de récupérer.</li>
+                    <li><strong>Ventes supplémentaires.</strong> Les demandes rattrapées, multipliées par la part qui finit en vente, sur douze mois, puis par votre commission moyenne.</li>
+                </ol>
+            </aside>
             <div class="simu-resultat" aria-live="polite">
                 <p class="sr-titre">Avec ces hypothèses</p>
                 <dl class="sr-lignes">
@@ -342,11 +350,17 @@
                     <svg viewBox="0 0 400 150" id="sr-graph" role="img" aria-label="Sur douze mois, le cumul de la commission supplémentaire comparé au cumul du prix du forfait."><g id="sr-barres"></g><path id="sr-cout" class="sr-cout"/></svg>
                     <figcaption><span class="lg-gain"></span>Commission cumulée, en moyenne <span class="lg-cout"></span>Forfait cumulé</figcaption>
                 </figure>
-                <div class="sr-seuil">
-                    <p class="sr-titre">Seuil de rentabilité</p>
-                    <p id="r-seuil">Le forfait coûte 1 188 € HT par an, soit 0,2 vente de 6 000 € : une seule vente supplémentaire par an le couvre.</p>
-                    <p class="sr-note">Ce seuil ne dépend que de votre commission moyenne et du prix du forfait, pas d’une hypothèse sur Zelyro.</p>
-                </div>
+            </div>
+        </div>
+        <div class="simu-seuil">
+            <div>
+                <p class="simu-seuil-titre">Seuil de rentabilité</p>
+                <p id="r-seuil">Le forfait coûte 1 188 € HT par an, soit 0,2 vente de 6 000 € : une seule vente supplémentaire par an le couvre.</p>
+                <p class="simu-seuil-note">Ce seuil ne dépend que de votre commission moyenne et du prix du forfait, pas d’une hypothèse sur Zelyro.</p>
+            </div>
+            <div class="simu-seuil-droite">
+                <p class="simu-seuil-cta">Envie de le chiffrer avec les données de votre agence&nbsp;? Pendant la démonstration de 20&nbsp;minutes, nous refaisons ce calcul avec vos propres chiffres.</p>
+                <a class="btn btn-sombre" href="/demo-agences.html">Demander une démo<svg aria-hidden="true"><use href="#i-fleche"/></svg></a>
             </div>
         </div>
     </div>
