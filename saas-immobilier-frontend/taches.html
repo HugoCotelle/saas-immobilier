@@ -179,7 +179,7 @@
         .sc.p-gris { background: var(--gris-bg); color: var(--gris); }
 
         /* Messages et états vides */
-        .td-toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 2000; background: var(--ink); color: #fff; border-radius: 10px; padding: 13px 20px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 12px; box-shadow: 0 18px 40px -16px rgba(10, 13, 11, .6); animation: td-toast .35s var(--ease); max-width: calc(100vw - 32px); }
+        .td-toast { position: fixed; overflow: visible; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 2000; background: var(--ink); color: #fff; border-radius: 10px; padding: 13px 20px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 12px; box-shadow: 0 18px 40px -16px rgba(10, 13, 11, .6); animation: td-toast .35s var(--ease); max-width: calc(100vw - 32px); }
         .td-toast::before { content: ""; width: 10px; height: 10px; background: var(--go); border-radius: 2px; transform: rotate(45deg); flex: none; }
         @keyframes td-toast { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
         .td-vide { margin-top: 22px; text-align: center; background: var(--surface); border: 1px dashed var(--line-strong); border-radius: var(--radius); padding: 46px 24px; color: var(--ink-2); line-height: 1.7; }
@@ -187,6 +187,77 @@
         .td-vide a { color: var(--ink); font-weight: 700; text-decoration-color: var(--go); text-decoration-thickness: 2px; text-underline-offset: 3px; }
         .td-rest { margin-top: 20px; font-size: 13px; color: var(--ink-3); }
 
+        /* ===== Mise en page : colonne principale + colonne de graphiques ===== */
+        .td-grille { display: grid; grid-template-columns: minmax(0, 1fr) 336px; gap: 28px; align-items: start; margin-top: 4px; }
+        .td-main { min-width: 0; }
+        .td-aside { display: grid; gap: 16px; margin-top: 22px; }
+        .td-panneau { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px 20px; animation: td-entree .6s var(--ease) both; }
+        .td-panneau:nth-child(2) { animation-delay: .08s; }
+        .td-panneau:nth-child(3) { animation-delay: .16s; }
+        .td-panneau .td-titre-bloc { margin-bottom: 14px; justify-content: space-between; }
+        .td-panneau .td-titre-bloc .nb { font-weight: 700; }
+        @keyframes td-entree { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+        /* Série et semaine */
+        .td-serie { display: inline-flex; align-items: center; gap: 7px; background: var(--ink); color: #fff; border-radius: 999px; padding: 5px 13px 5px 10px; font-size: 13px; font-weight: 700; }
+        .td-serie svg { width: 16px; height: 16px; color: var(--go); animation: td-flamme 1.4s ease-in-out infinite; transform-origin: 50% 90%; }
+        @keyframes td-flamme { 0%, 100% { transform: scale(1) rotate(-3deg); } 50% { transform: scale(1.18) rotate(3deg); } }
+        .td-semaine { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; height: 118px; }
+        .td-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 6px; }
+        .td-col .val { font-size: 12px; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; min-height: 14px; }
+        .td-col .barre { width: 100%; max-width: 30px; min-height: 6px; background: var(--line); border-radius: 5px 5px 2px 2px; height: 0; transition: height .9s var(--ease); }
+        .td-col.auj .barre { background: var(--go); box-shadow: inset 0 0 0 2px var(--ink); }
+        .td-col.plein .barre { background: var(--ink); }
+        .td-col.auj.plein .barre { background: var(--go); }
+        .td-col .jour { font-size: 12px; font-weight: 700; color: var(--ink-3); }
+        .td-col.auj .jour { color: var(--ink); }
+        .td-semaine-bas { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; font-size: 13px; color: var(--ink-3); }
+
+        /* Anneau de répartition */
+        .td-donut-wrap { display: flex; align-items: center; gap: 18px; }
+        .td-donut { position: relative; width: 124px; height: 124px; flex: none; }
+        .td-donut svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+        .td-donut .piste { fill: none; stroke: var(--surface-2); stroke-width: 15; }
+        .td-donut .seg { fill: none; stroke-width: 15; transition: stroke-dasharray 1.1s var(--ease); }
+        .td-donut .centre { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; }
+        .td-donut .centre b { font-family: var(--titre); font-size: 30px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+        .td-donut .centre span { font-size: 11px; font-weight: 600; color: var(--ink-3); margin-top: 2px; }
+        .td-legende { list-style: none; display: grid; gap: 9px; flex: 1; font-size: 14px; color: var(--ink-2); }
+        .td-legende li { display: flex; align-items: center; gap: 9px; }
+        .td-legende i { width: 11px; height: 11px; border-radius: 3px; transform: rotate(45deg); flex: none; }
+        .td-legende li:first-child i { box-shadow: 0 0 0 1.5px var(--ink); }
+        .td-legende b { margin-left: auto; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+        /* Barres de scores */
+        .td-barres { list-style: none; display: grid; gap: 11px; }
+        .td-barres li { display: grid; grid-template-columns: 92px 1fr 24px; gap: 10px; align-items: center; font-size: 13px; color: var(--ink-2); font-weight: 600; }
+        .td-barres .piste { display: block; height: 12px; background: var(--surface-2); border-radius: 6px; overflow: hidden; }
+        .td-barres .piste i { display: block; height: 100%; border-radius: 6px; min-width: 0; transition: width 1s var(--ease); }
+        .td-barres b { text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+        .td-barres li:first-child .piste i { box-shadow: inset 0 0 0 1.5px var(--ink); }
+
+        /* Jauge de chaleur dans la grande carte */
+        .td-jauge { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: rgba(255, 255, 255, .62); letter-spacing: .04em; text-transform: uppercase; }
+        .td-jauge .rail { width: 120px; height: 8px; background: rgba(255, 255, 255, .14); border-radius: 4px; overflow: hidden; }
+        .td-jauge .rail i { display: block; height: 100%; background: var(--go); border-radius: 4px; animation: td-jauge 1.1s var(--ease) both; }
+        @keyframes td-jauge { from { width: 0; } }
+
+        /* Animations ludiques */
+        .td-ligne-wrap { animation: td-entree .5s var(--ease) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
+        .td-kpi:hover .td-kpi-ico svg { animation: td-remue .55s var(--ease); }
+        @keyframes td-remue { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg) scale(1.1); } 60% { transform: rotate(10deg) scale(1.1); } }
+        .td-pt.urgent { animation: td-pouls-pt 2s ease-in-out infinite; }
+        @keyframes td-pouls-pt { 0%, 100% { box-shadow: 0 0 0 0 rgba(57, 255, 20, .6); } 50% { box-shadow: 0 0 0 7px rgba(57, 255, 20, 0); } }
+        .td-rond:hover svg { animation: td-remue .5s var(--ease); }
+        .td-toast .eclat { position: absolute; left: 20px; top: 50%; width: 7px; height: 7px; background: var(--go); border-radius: 1px; transform: rotate(45deg); opacity: 0; animation: td-eclat .9s var(--ease) forwards; animation-delay: .1s; }
+        @keyframes td-eclat { 0% { opacity: 1; transform: translate(0, 0) rotate(45deg); } 100% { opacity: 0; transform: translate(var(--ex), var(--ey)) rotate(225deg); } }
+        .td-date::before { animation: td-tourne 6s linear infinite; }
+        @keyframes td-tourne { to { transform: rotate(405deg); } }
+
+        @media (max-width: 1040px) {
+            .td-grille { grid-template-columns: 1fr; }
+            .td-aside { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); margin-top: 8px; }
+        }
         @media (max-width: 900px) {
             .td-kpis { grid-template-columns: repeat(2, 1fr); }
             .td-detail { grid-template-columns: 1fr; }
@@ -216,7 +287,8 @@
         }
         @media (prefers-reduced-motion: reduce) {
             .td-kpi, .td-rdv, .td-focus, .td-ligne-wrap, .td-anneau .neon, .td-anneau .encre { transition: none; }
-            .td-etiquette::before, .td-conf, .td-detail, .td-toast { animation: none; }
+            .td-etiquette::before, .td-conf, .td-detail, .td-toast, .td-panneau, .td-ligne-wrap, .td-serie svg, .td-pt.urgent, .td-date::before, .td-jauge .rail i, .td-toast .eclat { animation: none; }
+            .td-col .barre, .td-barres .piste i, .td-donut .seg { transition: none; }
         }
     </style>
 </head>
@@ -255,6 +327,7 @@
         const IcoChev = (p) => <Ico {...p}><polyline points="6 9 12 15 18 9" /></Ico>;
         const IcoLoupe = (p) => <Ico {...p}><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></Ico>;
         const IcoListe = (p) => <Ico {...p}><line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" /><circle cx="3.5" cy="6" r="1" /><circle cx="3.5" cy="12" r="1" /><circle cx="3.5" cy="18" r="1" /></Ico>;
+        const IcoFlamme = (p) => <Ico {...p} d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />;
         const ICONE_ACTION = { appeler: IcoTel, email: IcoMail, visite: IcoCal, completer: IcoListe };
 
         // ---------- Utilitaires (inchangés) ----------
@@ -308,6 +381,31 @@
         function ecrireFaits(jour, n) {
             try { localStorage.setItem('zelyro_taches_faits', JSON.stringify({ jour, n })); } catch (e) { /* ignoré */ }
         }
+
+        // Historique des 5 dernières semaines (tâches terminées par jour, dans ce navigateur) : sert aux graphiques et à la série.
+        function lireHistorique() {
+            try { const h = JSON.parse(localStorage.getItem('zelyro_taches_historique') || '{}'); return h && typeof h === 'object' ? h : {}; } catch (e) { return {}; }
+        }
+        function ecrireHistorique(jour, n) {
+            try {
+                const h = lireHistorique();
+                h[jour] = n;
+                const limite = new Date(jour + 'T12:00:00'); limite.setDate(limite.getDate() - 35);
+                const borne = limite.toLocaleDateString('en-CA');
+                Object.keys(h).forEach((k) => { if (k < borne) delete h[k]; });
+                localStorage.setItem('zelyro_taches_historique', JSON.stringify(h));
+            } catch (e) { /* ignoré */ }
+        }
+        const jourDecale = (jour, delta) => { const d = new Date(jour + 'T12:00:00'); d.setDate(d.getDate() + delta); return d; };
+        function calculerSerie(historique, jour) {
+            let serie = 0;
+            for (let k = 0; k < 35; k++) {
+                const n = historique[jourDecale(jour, -k).toLocaleDateString('en-CA')] || 0;
+                if (n > 0) serie++; else if (k > 0) break;
+            }
+            return serie;
+        }
+        const ENCOURAGEMENTS = ['Bien joué', 'Une de moins', 'Au suivant', 'Nickel', 'Bon rythme', 'Parfait'];
 
         // Recherche : insensible à la casse et aux accents ; tous les mots saisis doivent se retrouver.
         const normaliser = (x) => String(x == null ? '' : x).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -375,6 +473,94 @@
                 r: Math.round((Math.random() - 0.5) * 360) + 'deg', d: (i % 8) * 60 + 'ms'
             })), []);
             return <>{pieces.map((c, i) => <span key={i} className="td-conf" style={{ '--x': c.x + 'px', '--y': c.y + 'px', '--r': c.r, '--d': c.d }} />)}</>;
+        }
+
+        // ---------- Graphiques ----------
+        function usePret() {
+            const [pret, setPret] = useState(false);
+            useEffect(() => { const id = setTimeout(() => setPret(true), 90); return () => clearTimeout(id); }, []);
+            return pret;
+        }
+        function Panneau({ titre, sous, children }) {
+            return (
+                <section className="td-panneau">
+                    <h2 className="td-titre-bloc">{titre}{sous != null && <span className="nb">{sous}</span>}</h2>
+                    {children}
+                </section>
+            );
+        }
+        function Semaine({ historique, jour, serie }) {
+            const pret = usePret();
+            const jours = Array.from({ length: 7 }, (_, i) => {
+                const d = jourDecale(jour, i - 6);
+                const cle = d.toLocaleDateString('en-CA');
+                return { cle, n: historique[cle] || 0, lettre: d.toLocaleDateString('fr-FR', { weekday: 'narrow' }).toUpperCase(),
+                    long: d.toLocaleDateString('fr-FR', { weekday: 'long' }) };
+            });
+            const max = Math.max(3, ...jours.map((j) => j.n));
+            const total = jours.reduce((s, j) => s + j.n, 0);
+            return (
+                <Panneau titre="Votre semaine" sous={`${total} faite${total > 1 ? 's' : ''}`}>
+                    <div className="td-semaine" role="img" aria-label={`Tâches terminées sur les 7 derniers jours : ${total}`}>
+                        {jours.map((j, i) => (
+                            <div key={j.cle} className={`td-col${i === 6 ? ' auj' : ''}${j.n > 0 ? ' plein' : ''}`} title={`${j.long} : ${j.n} faite${j.n > 1 ? 's' : ''}`}>
+                                <span className="val">{j.n > 0 ? j.n : ''}</span>
+                                <span className="barre" style={{ height: pret ? `${Math.max(6, (j.n / max) * 78)}px` : 0 }}></span>
+                                <span className="jour">{j.lettre}</span>
+                            </div>
+                        ))}
+                    </div>
+                    <div className="td-semaine-bas">
+                        {serie > 0
+                            ? <span className="td-serie"><IcoFlamme cls="" />{serie} jour{serie > 1 ? 's' : ''} d'affilée</span>
+                            : <span>Terminez une tâche pour lancer votre série.</span>}
+                    </div>
+                </Panneau>
+            );
+        }
+        function Donut({ tranches }) {
+            const pret = usePret();
+            const total = tranches.reduce((s, t) => s + t.n, 0);
+            const R = 46, C = 2 * Math.PI * R;
+            let cumul = 0;
+            return (
+                <Panneau titre="Répartition du jour">
+                    <div className="td-donut-wrap">
+                        <div className="td-donut" role="img" aria-label={tranches.map((t) => `${t.n} ${t.label}`).join(', ')}>
+                            <svg viewBox="0 0 120 120">
+                                <circle className="piste" cx="60" cy="60" r={R} />
+                                {total > 0 && tranches.filter((t) => t.n > 0).map((t) => {
+                                    const L = (t.n / total) * C;
+                                    const seg = Math.max(0, L - (tranches.filter((x) => x.n > 0).length > 1 ? 3 : 0));
+                                    const off = -cumul; cumul += L;
+                                    return <circle key={t.cle} className="seg" cx="60" cy="60" r={R} stroke={t.couleur} strokeDasharray={`${pret ? seg : 0} ${C}`} strokeDashoffset={off} />;
+                                })}
+                            </svg>
+                            <div className="centre"><b><Compteur valeur={total} /></b><span>à traiter</span></div>
+                        </div>
+                        <ul className="td-legende">
+                            {tranches.map((t) => <li key={t.cle}><i style={{ background: t.couleur }}></i>{t.label}<b>{t.n}</b></li>)}
+                        </ul>
+                    </div>
+                </Panneau>
+            );
+        }
+        function Barres({ lignes }) {
+            const pret = usePret();
+            const max = Math.max(1, ...lignes.map((l) => l.n));
+            return (
+                <Panneau titre="Vos prospects par score">
+                    <ul className="td-barres">
+                        {lignes.map((l) => (
+                            <li key={l.cle}>
+                                <span>{l.label}</span>
+                                <span className="piste"><i style={{ width: pret ? `${(l.n / max) * 100}%` : '0%', background: l.couleur }}></i></span>
+                                <b>{l.n}</b>
+                            </li>
+                        ))}
+                    </ul>
+                </Panneau>
+            );
         }
 
         // Contacts proposés pour une tâche (appel, WhatsApp, e-mail, fiche).
@@ -463,6 +649,7 @@
                         {l.proprietaire === true && <span className="puce">⌂ Déjà propriétaire</span>}
                         {puces.map((p, i) => <span className="puce" key={i}>{p}</span>)}
                         {t.proposition && <span className="puce">Bien à proposer : {t.proposition.title} ({t.proposition.score} %)</span>}
+                        {typeof l.score === 'number' && <span className="td-jauge" title="Chaleur du prospect">Chaleur<span className="rail"><i style={{ width: `${Math.min(100, l.score)}%` }}></i></span></span>}
                     </div>
                     <div className="td-focus-actions">
                         {principal === 'email'
@@ -487,14 +674,14 @@
         }
 
         // Une ligne compacte, qui se déplie au clic.
-        function Ligne({ t, user, ouverte, onBascule, onFait, onReporter, onMettreEnAvant, enCours, sortant }) {
+        function Ligne({ t, i, user, ouverte, onBascule, onFait, onReporter, onMettreEnAvant, enCours, sortant }) {
             const [fait, setFait] = useState(false);
             useEffect(() => { if (!ouverte) setFait(false); }, [ouverte]);
             const c = useContacts(t, user);
             const l = t.lead;
             const A = ICONE_ACTION[t.action] || IcoListe;
             return (
-                <div className={`td-ligne-wrap${sortant ? ' sort' : ''}`}>
+                <div className={`td-ligne-wrap${sortant ? ' sort' : ''}`} style={{ '--i': Math.min(i || 0, 10) }}>
                     <div className={`td-ligne ${t.priorite}${ouverte ? ' ouverte' : ''}`}>
                         <div className="td-ligne-tete">
                             <button className="td-ligne-main" onClick={onBascule} aria-expanded={ouverte}>
@@ -603,6 +790,7 @@
             const [enCours, setEnCours] = useState(false);
             const [recherche, setRecherche] = useState('');
             const [faits, setFaits] = useState(0);
+            const [historique, setHistorique] = useState({});
             const [focusId, setFocusId] = useState(null);
             const [ouverteId, setOuverteId] = useState(null);
             const [ouverts, setOuverts] = useState({ urgent: true, important: true, normal: false });
@@ -634,7 +822,11 @@
                     const d = await appel('/api/v1/taches');
                     setData(d);
                     setReportees(lireReportees(d.date));
-                    setFaits(lireFaits(d.date));
+                    const f = lireFaits(d.date);
+                    const h = lireHistorique();
+                    if (f > (h[d.date] || 0)) h[d.date] = f;
+                    setFaits(f);
+                    setHistorique(h);
                     setErreur(null);
                 } catch (e) {
                     setErreur(e.message);
@@ -662,8 +854,8 @@
                     await appel(`/api/v1/leads/${t.lead.id}/contact-fait`, { method: 'POST', body: JSON.stringify({ canal, note }) });
                     const n = faits + 1;
                     setFaits(n);
-                    if (data) ecrireFaits(data.date, n);
-                    setMessage(`C'est noté dans la fiche de ${t.lead.name}.`);
+                    if (data) { ecrireFaits(data.date, n); ecrireHistorique(data.date, n); setHistorique((h) => ({ ...h, [data.date]: n })); }
+                    setMessage(`${ENCOURAGEMENTS[Math.floor(Math.random() * ENCOURAGEMENTS.length)]} ! C'est noté dans la fiche de ${t.lead.name}.`);
                     setSortants((s) => [...s, t.lead.id]);
                     await new Promise((r) => setTimeout(r, 320));
                     await charger();
@@ -772,6 +964,21 @@
             ] : [];
 
             const filtreActif = filtre !== 'tout' || mots.length > 0;
+            const actives = taches.filter((t) => !reportees.includes(t.lead.id));
+            const tranches = [
+                { cle: 'urgent', label: 'En premier', n: actives.filter((t) => t.priorite === 'urgent').length, couleur: '#39FF14' },
+                { cle: 'important', label: 'Dans la journée', n: actives.filter((t) => t.priorite === 'important').length, couleur: '#E27A2C' },
+                { cle: 'normal', label: 'Plus tard', n: actives.filter((t) => t.priorite === 'normal').length, couleur: '#B9BDB5' }
+            ];
+            const paliers = [
+                { cle: 'p90', label: '90 et plus', couleur: '#39FF14', f: (s) => s >= 90 },
+                { cle: 'p80', label: '80 à 89', couleur: '#1F8A3B', f: (s) => s >= 80 && s < 90 },
+                { cle: 'p65', label: '65 à 79', couleur: '#E2B91A', f: (s) => s >= 65 && s < 80 },
+                { cle: 'p45', label: '45 à 64', couleur: '#E27A2C', f: (s) => s >= 45 && s < 65 },
+                { cle: 'p0', label: 'Moins de 45', couleur: '#A7AC9E', f: (s) => s < 45 }
+            ];
+            const lignesScore = paliers.map((p) => ({ cle: p.cle, label: p.label, couleur: p.couleur, n: actives.filter((t) => typeof t.lead.score === 'number' && p.f(t.lead.score)).length }));
+            const serie = data ? calculerSerie(historique, data.date) : 0;
 
             return (
                 <>
@@ -809,6 +1016,7 @@
                                         <h1>{soir ? 'Bonsoir' : 'Bonjour'}{prenom ? ` ${prenom}` : ''}</h1>
                                         <p>{phrase}</p>
                                         <div className="td-hero-pied">
+                                            {serie > 0 && <span className="td-serie"><IcoFlamme cls="" />{serie} jour{serie > 1 ? 's' : ''} d'affilée</span>}
                                             <button className="td-btn-lien" onClick={charger}>Actualiser</button>
                                             {nbReportees > 0 && (
                                                 <button className="td-btn-lien" onClick={() => setVoirReportees(!voirReportees)}>
@@ -830,6 +1038,8 @@
                                     ))}
                                 </div>
 
+                                <div className="td-grille">
+                                <div className="td-main">
                                 {frise.length > 0 && !voirReportees && filtre !== 'appels' && filtre !== 'emails' && mots.length === 0 && (
                                     <section className="td-frise" aria-label="Visites à venir">
                                         <h2 className="td-titre-bloc">Visites <span className="nb">{frise.length}</span></h2>
@@ -900,8 +1110,8 @@
                                                         <span className="aide">{aide}</span>
                                                         <IcoChev cls="chev" />
                                                     </button>
-                                                    {ouvert && liste.map((t) => (
-                                                        <Ligne key={t.lead.id} t={t} user={user} ouverte={ouverteId === t.lead.id}
+                                                    {ouvert && liste.map((t, i) => (
+                                                        <Ligne key={t.lead.id} t={t} i={i} user={user} ouverte={ouverteId === t.lead.id}
                                                             onBascule={() => setOuverteId(ouverteId === t.lead.id ? null : t.lead.id)}
                                                             onFait={faire} onReporter={reporter} onMettreEnAvant={() => mettreEnAvant(t)}
                                                             enCours={enCours} sortant={sortants.includes(t.lead.id)} />
@@ -919,10 +1129,17 @@
                                     </section>
                                 )}
                                 {data.reste > 0 && <p className="td-rest">… et {data.reste} autre{data.reste > 1 ? 's' : ''} prospect{data.reste > 1 ? 's' : ''} moins prioritaire{data.reste > 1 ? 's' : ''}, qui apparaîtront quand cette liste aura avancé.</p>}
+                                </div>
+                                <aside className="td-aside" aria-label="Vue d'ensemble">
+                                    <Semaine historique={historique} jour={data.date} serie={serie} />
+                                    <Donut tranches={tranches} />
+                                    <Barres lignes={lignesScore} />
+                                </aside>
+                                </div>
                             </>
                         )}
                     </div>
-                    {message && <div className="td-toast" role="status">{message}</div>}
+                    {message && <div className="td-toast" role="status" key={message}>{[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <span key={i} className="eclat" style={{ '--ex': Math.round(Math.cos(i * Math.PI / 4) * 34) + 'px', '--ey': Math.round(Math.sin(i * Math.PI / 4) * 34) + 'px' }}></span>)}{message}</div>}
                 </>
             );
         }
