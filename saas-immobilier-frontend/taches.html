@@ -15,50 +15,215 @@
     <link rel="icon" href="/favicon-48x48.png" type="image/png" sizes="48x48">
     <link rel="stylesheet" href="zelyro.css">
     <style>
-        .tete-taches { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
-        .filtres-taches { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 26px; align-items: center; }
-        .filtres-taches button { border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 8px 16px; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); background: var(--surface); cursor: pointer; }
-        .filtres-taches button:hover { border-color: var(--ink); }
-        .filtres-taches button.actif { background: var(--ink); border-color: var(--ink); color: #fff; }
-        .filtres-taches .espace { flex: 1; }
-        .groupe-titre { font-family: var(--titre); font-weight: 700; letter-spacing: -.025em; font-size: 24px; margin: 34px 0 14px; display: flex; align-items: baseline; gap: 12px; }
-        .groupe-titre .nb { font-family: var(--sans); font-weight: 600; font-size: 14px; color: var(--ink-3); }
-        .tache { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; margin-bottom: 14px; }
-        .tache.urgent { border-color: var(--ink); }
-        .tache.important { border-color: var(--ink-3); }
-        .tache.normal { border-color: var(--line); }
-        .tache-haut { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; align-items: flex-start; }
-        .tache-titre { font-family: var(--titre); font-weight: 700; letter-spacing: -.02em; font-size: 22px; line-height: 1.3; color: var(--ink); }
-        .tache-badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-        .tache-motifs { margin: 12px 0 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+        /* ===== Page « À faire » : tableau de bord du jour ===== */
+        .td-page { padding-top: 32px; }
+        .td-btn-lien { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; font-size: 14px; color: var(--ink-2); cursor: pointer; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+        .td-btn-lien:hover { color: var(--ink); text-decoration-color: var(--go); text-decoration-thickness: 2px; }
+
+        /* En-tête : salutation + anneau de progression */
+        .td-hero { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 28px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 32px; overflow: hidden; }
+        .td-date { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); display: flex; align-items: center; gap: 10px; }
+        .td-date::before { content: ""; width: 9px; height: 9px; background: var(--go); border: 1.5px solid var(--ink); border-radius: 2px; transform: rotate(45deg); }
+        .td-hero h1 { font-family: var(--titre); font-weight: 700; letter-spacing: -.03em; font-size: clamp(30px, 4vw, 44px); line-height: 1.05; margin: 10px 0 8px; color: var(--ink); }
+        .td-hero p { font-size: 17px; color: var(--ink-2); max-width: 52ch; line-height: 1.5; }
+        .td-hero-pied { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-top: 16px; }
+        .td-anneau { position: relative; width: 132px; height: 132px; flex: none; }
+        .td-anneau svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+        .td-anneau .piste { fill: none; stroke: var(--surface-2); stroke-width: 12; }
+        .td-anneau .neon { fill: none; stroke: var(--go); stroke-width: 12; stroke-linecap: round; transition: stroke-dasharray .9s var(--ease); }
+        .td-anneau .encre { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; transition: stroke-dasharray .9s var(--ease); }
+        .td-anneau-centre { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: 1.1; }
+        .td-anneau-centre b { font-family: var(--titre); font-size: 34px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+        .td-anneau-centre span { font-size: 12px; font-weight: 600; color: var(--ink-3); margin-top: 3px; }
+        .td-conf { position: absolute; top: 50%; right: 80px; width: 9px; height: 9px; background: var(--go); border: 1.5px solid var(--ink); transform: rotate(45deg); opacity: 0; pointer-events: none; animation: td-confetti 1.7s var(--ease) forwards; animation-delay: var(--d); }
+        @keyframes td-confetti { 0% { opacity: 1; transform: translate(0, 0) rotate(45deg) scale(.6); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(calc(45deg + var(--r))) scale(1); } }
+
+        /* Compteurs cliquables */
+        .td-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 16px 0 0; }
+        .td-kpi { position: relative; display: flex; align-items: center; gap: 14px; text-align: left; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; cursor: pointer; transition: border-color .2s var(--ease), transform .2s var(--ease), box-shadow .2s var(--ease); }
+        .td-kpi:hover { border-color: var(--ink); transform: translateY(-2px); box-shadow: 0 12px 22px -16px rgba(10, 13, 11, .4); }
+        .td-kpi.actif { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+        .td-kpi.actif::after { content: ""; position: absolute; left: 18px; right: 18px; bottom: -1px; height: 3px; background: var(--go); border-radius: 3px 3px 0 0; }
+        .td-kpi-ico { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--surface-2); color: var(--ink); transition: background .2s var(--ease); }
+        .td-kpi.actif .td-kpi-ico, .td-kpi:hover .td-kpi-ico { background: var(--go); color: var(--go-ink); }
+        .td-kpi-ico svg { width: 21px; height: 21px; }
+        .td-kpi-val { font-family: var(--titre); font-weight: 700; font-size: 30px; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; display: block; }
+        .td-kpi-lib { font-size: 13px; font-weight: 600; color: var(--ink-3); display: block; margin-top: 4px; }
+
+        /* Frise des visites */
+        .td-frise { margin: 22px 0 0; }
+        .td-titre-bloc { font-family: var(--titre); font-weight: 700; letter-spacing: -.02em; font-size: 17px; margin: 0 0 10px; display: flex; align-items: center; gap: 10px; }
+        .td-titre-bloc .nb { font-family: var(--sans); font-size: 13px; font-weight: 600; color: var(--ink-3); }
+        .td-frise-liste { display: flex; gap: 12px; overflow-x: auto; padding: 2px 2px 8px; scroll-snap-type: x proximity; }
+        .td-rdv { flex: 0 0 auto; min-width: 210px; max-width: 280px; scroll-snap-align: start; display: flex; align-items: center; gap: 12px; text-align: left; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; cursor: pointer; transition: border-color .2s var(--ease), transform .2s var(--ease); }
+        .td-rdv:hover { border-color: var(--ink); transform: translateY(-2px); }
+        .td-rdv-heure { font-family: var(--titre); font-weight: 700; font-size: 22px; letter-spacing: -.03em; line-height: 1; white-space: nowrap; background: var(--go); color: var(--go-ink); border-radius: 6px; padding: 7px 9px; }
+        .td-rdv.demain .td-rdv-heure { background: var(--surface-2); color: var(--ink); }
+        .td-rdv.passee .td-rdv-heure { background: var(--orange-bg); color: var(--orange); }
+        .td-rdv-nom { display: block; font-weight: 700; font-size: 15px; line-height: 1.25; }
+        .td-rdv-bien { display: block; font-size: 13px; color: var(--ink-3); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
+
+        /* Grande carte « La prochaine chose à faire » */
+        .td-focus { position: relative; margin-top: 22px; background: var(--ink); color: #fff; border-radius: var(--radius); padding: 28px 32px 26px; overflow: hidden; transition: opacity .3s var(--ease), transform .3s var(--ease); }
+        .td-focus::before { content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border: 2px solid rgba(57, 255, 20, .35); border-radius: 28px; transform: rotate(45deg); pointer-events: none; }
+        .td-focus::after { content: ""; position: absolute; right: -10px; top: -10px; width: 120px; height: 120px; border: 2px solid rgba(57, 255, 20, .18); border-radius: 18px; transform: rotate(45deg); pointer-events: none; }
+        .td-focus.sort, .td-ligne-wrap.sort { opacity: 0; transform: translateX(26px); }
+        .td-focus-haut { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; position: relative; z-index: 1; }
+        .td-etiquette { display: inline-flex; align-items: center; gap: 9px; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--go); }
+        .td-etiquette::before { content: ""; width: 8px; height: 8px; background: var(--go); border-radius: 2px; transform: rotate(45deg); animation: td-pouls 1.8s ease-in-out infinite; }
+        @keyframes td-pouls { 0%, 100% { box-shadow: 0 0 0 0 rgba(57, 255, 20, .55); } 50% { box-shadow: 0 0 0 7px rgba(57, 255, 20, 0); } }
+        .td-focus-rang { font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, .62); font-variant-numeric: tabular-nums; }
+        .td-focus-id { display: flex; align-items: center; gap: 16px; margin-top: 16px; position: relative; z-index: 1; }
+        .td-avatar { width: 52px; height: 52px; flex: none; display: grid; place-items: center; border-radius: 12px; background: var(--go); color: var(--go-ink); font-family: var(--titre); font-weight: 700; font-size: 19px; letter-spacing: -.02em; }
+        .td-focus h2 { font-family: var(--titre); font-weight: 700; letter-spacing: -.03em; font-size: clamp(24px, 3vw, 34px); line-height: 1.1; color: #fff; }
+        .td-focus-motif { margin-top: 14px; font-size: 17px; line-height: 1.5; color: rgba(255, 255, 255, .88); max-width: 62ch; position: relative; z-index: 1; }
+        .td-focus-motif + .td-focus-motif { margin-top: 6px; font-size: 15px; color: rgba(255, 255, 255, .6); }
+        .td-puces { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; position: relative; z-index: 1; }
+        .td-focus .td-puces .puce { background: rgba(255, 255, 255, .1); color: rgba(255, 255, 255, .86); border-radius: 4px; padding: 5px 11px; font-size: 13px; font-weight: 600; }
+        .td-focus .sc { box-shadow: none; }
+        .td-focus-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 22px; position: relative; z-index: 1; }
+        .td-focus .btn { background: var(--go); color: var(--go-ink); border-color: var(--go); display: inline-flex; align-items: center; gap: 9px; }
+        .td-focus .btn:hover { background: #fff; border-color: #fff; color: var(--ink); }
+        .td-focus .btn.secondary { background: transparent; color: #fff; border: 2px solid rgba(255, 255, 255, .45); margin-left: 0; }
+        .td-focus .btn.secondary:hover { background: #fff; color: var(--ink); border-color: #fff; }
+        .td-focus .btn.fait { background: #fff; color: var(--ink); border-color: #fff; }
+        .td-focus .btn.fait:hover { background: var(--go); border-color: var(--go); }
+        .td-focus .td-btn-lien { color: rgba(255, 255, 255, .7); text-decoration-color: rgba(255, 255, 255, .3); }
+        .td-focus .td-btn-lien:hover { color: #fff; text-decoration-color: var(--go); }
+        .td-focus .td-fait { background: #fff; color: var(--ink); border-radius: var(--radius-sm); padding: 18px; margin-top: 18px; position: relative; z-index: 1; }
+        .td-focus .td-fait .btn { background: var(--ink); color: #fff; border-color: var(--ink); }
+        .td-focus .td-fait .btn:hover { background: var(--go); color: var(--ink); }
+        .td-focus .td-fait .btn.secondary { background: transparent; color: var(--ink); border: 2px solid var(--ink); }
+        .td-icone { width: 17px; height: 17px; flex: none; }
+
+        /* Barre d'outils : recherche, reportées */
+        .td-outils { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; margin: 30px 0 4px; }
+        .td-recherche { position: relative; flex: 1 1 320px; }
+        .td-recherche input { width: 100%; padding: 11px 44px 11px 42px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); font: inherit; font-size: 15px; background: var(--surface); color: var(--ink); }
+        .td-recherche input:focus { outline: 2px solid var(--ink); outline-offset: 1px; border-color: var(--ink); }
+        .td-recherche .loupe { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--ink-3); pointer-events: none; }
+        .td-recherche .effacer { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: transparent; border: 0; font-size: 22px; line-height: 1; color: var(--ink-3); cursor: pointer; padding: 4px 10px; }
+        .td-nb-resultats { font-size: 13px; color: var(--ink-3); margin: 8px 0 0; }
+
+        /* Liste compacte */
+        .td-groupe { margin-top: 22px; }
+        .td-groupe-tete { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: none; border: 0; padding: 6px 0; margin-bottom: 8px; font: inherit; color: var(--ink); cursor: pointer; }
+        .td-groupe-tete h2 { font-family: var(--titre); font-weight: 700; letter-spacing: -.02em; font-size: 20px; }
+        .td-groupe-tete .nb { font-size: 13px; font-weight: 700; background: var(--surface-2); border-radius: 999px; padding: 2px 10px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+        .td-groupe-tete .aide { font-size: 13px; color: var(--ink-3); flex: 1; }
+        .td-groupe-tete .chev { width: 20px; height: 20px; color: var(--ink-3); transition: transform .25s var(--ease); flex: none; }
+        .td-groupe-tete[aria-expanded="false"] .chev { transform: rotate(-90deg); }
+        .td-pt { width: 12px; height: 12px; flex: none; border-radius: 3px; transform: rotate(45deg); }
+        .td-pt.urgent { background: var(--go); border: 2px solid var(--ink); }
+        .td-pt.important { background: var(--orange-bord); }
+        .td-pt.normal { background: var(--line-strong); }
+        .td-ligne-wrap { transition: opacity .3s var(--ease), transform .3s var(--ease); margin-bottom: 8px; }
+        .td-ligne { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); transition: border-color .2s var(--ease), box-shadow .2s var(--ease); }
+        .td-ligne:hover { border-color: var(--ink-3); }
+        .td-ligne.ouverte { border-color: var(--ink); box-shadow: 0 14px 28px -20px rgba(10, 13, 11, .45); }
+        .td-ligne.urgent { box-shadow: inset 4px 0 0 var(--go); }
+        .td-ligne.urgent.ouverte { box-shadow: inset 4px 0 0 var(--go), 0 14px 28px -20px rgba(10, 13, 11, .45); }
+        .td-ligne-tete { display: flex; align-items: center; gap: 8px; padding-right: 12px; }
+        .td-ligne-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; background: none; border: 0; text-align: left; font: inherit; color: var(--ink); padding: 14px 8px 14px 16px; cursor: pointer; }
+        .td-ligne .td-avatar { width: 40px; height: 40px; border-radius: 10px; font-size: 15px; background: var(--ink); color: #fff; }
+        .td-ligne.urgent .td-avatar { color: var(--go); }
+        .td-ligne-txt { flex: 1; min-width: 0; }
+        .td-ligne-titre { display: block; font-weight: 700; font-size: 16px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .td-ligne-motif { display: block; font-size: 14px; color: var(--ink-3); line-height: 1.35; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .td-ligne-meta { display: flex; align-items: center; gap: 10px; flex: none; }
+        .td-action-ico { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px; background: var(--surface-2); color: var(--ink-2); }
+        .td-action-ico svg { width: 16px; height: 16px; }
+        .td-chev { width: 18px; height: 18px; color: var(--ink-3); transition: transform .25s var(--ease); flex: none; }
+        .td-ligne.ouverte .td-chev { transform: rotate(180deg); }
+        .td-rapides { display: flex; gap: 6px; flex: none; width: 114px; justify-content: flex-end; opacity: 0; transition: opacity .2s var(--ease); }
+        .td-ligne:hover .td-rapides, .td-rapides:focus-within { opacity: 1; }
+        .td-ligne.ouverte .td-rapides { visibility: hidden; }
+        .td-rond { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); cursor: pointer; text-decoration: none; transition: background .2s var(--ease), border-color .2s var(--ease); }
+        .td-rond:hover { background: var(--go); border-color: var(--ink); color: var(--go-ink); }
+        .td-rond svg { width: 16px; height: 16px; }
+        .td-detail { border-top: 1px solid var(--line); padding: 18px 20px 20px 20px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px 28px; animation: td-deplier .25s var(--ease); }
+        @keyframes td-deplier { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+        .td-detail .tache-motifs { margin: 0; }
+        .td-detail .tache-infos { margin-top: 12px; }
+        .td-detail-bas { grid-column: 1 / -1; }
+        .td-contact { display: grid; gap: 8px; font-size: 14px; color: var(--ink-2); align-content: start; }
+        .td-contact a { color: var(--ink); font-weight: 600; text-decoration: none; border-bottom: 2px solid var(--go); word-break: break-word; }
+        .td-contact .vide { color: var(--ink-3); }
+        .td-detail .tache-proposition { margin-top: 12px; }
+        .td-detail-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .td-fait { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px; }
+        .td-focus .td-fait { border-top: 0; }
+        .td-fait .form-row { grid-template-columns: 220px 1fr; }
+        .td-icone-btn { display: inline-flex; align-items: center; gap: 8px; }
+        .td-visite-quand { font-family: var(--titre); font-weight: 700; font-size: 15px; color: var(--ink); }
+
+        /* Détail d'une tâche (repris de l'ancienne page) */
+        .tache-motifs { margin: 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.6; color: var(--ink-2); }
         .tache-motifs li { padding-left: 16px; position: relative; margin-bottom: 4px; }
         .tache-motifs li::before { content: ""; position: absolute; left: 0; top: 9px; width: 6px; height: 6px; border-radius: 1px; background: var(--line-strong); }
-        .tache-motifs li:first-child { color: var(--ink); }
-        .tache-motifs li:first-child::before { background: var(--sage-600); }
-        .tache-infos { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-top: 12px; }
+        .tache-motifs li:first-child { color: var(--ink); font-weight: 600; }
+        .tache-motifs li:first-child::before { background: var(--go); outline: 1px solid var(--ink); }
+        .tache-infos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 12px; }
         .puce { background: var(--surface-2); color: var(--ink-2); border-radius: 4px; padding: 4px 10px; font-size: 13px; font-weight: 500; }
-        .tache-contact { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 14px; color: var(--ink-2); }
-        .tache-contact a { color: var(--ink); font-weight: 600; text-decoration: none; border-bottom: 2px solid var(--go); }
         .tache-proposition { margin-top: 14px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 14px; line-height: 1.55; }
         .tache-relances { margin-top: 12px; font-size: 14px; color: var(--ink-3); }
-        .tache-actions { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-        .tache-fait { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
-        .tache-fait .form-row { grid-template-columns: 220px 1fr; }
-        @media (max-width: 800px) { .tache-fait .form-row { grid-template-columns: 1fr; } }
-        .toast-ok { background: var(--vert-bg); border: 1px solid #B8E2C2; color: #14602A; border-radius: var(--radius-sm); padding: 12px 16px; font-size: 14px; margin-bottom: 18px; }
         .resp { font-size: 13px; color: var(--ink-3); }
-        .recherche-taches { position: relative; margin: 20px 0 14px; }
-        .recherche-taches input { width: 100%; padding-right: 44px; }
-        .recherche-taches .effacer { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: transparent; border: 0; font-size: 22px; line-height: 1; color: var(--ink-3); cursor: pointer; padding: 4px 10px; }
-        .nb-resultats { font-size: 13px; color: var(--ink-3); margin: -4px 0 14px; }
-        .tache-actions .btn:first-child { margin-left: 0; }
-        .visite-quand { font-family: var(--titre); font-weight: 700; font-size: 17px; color: var(--ink); margin-top: 4px; }
+
+        /* Pastille de score */
+        .sc { display: inline-flex; align-items: center; gap: 6px; border-radius: 4px; padding: 4px 9px; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .sc small { font-size: 11px; font-weight: 700; opacity: .8; letter-spacing: .02em; }
+        .sc.p-go { background: var(--go); color: var(--go-ink); box-shadow: inset 0 0 0 1px rgba(6, 59, 11, .35); }
+        .sc.p-vert { background: var(--vert-bg); color: var(--vert); }
+        .sc.p-jaune { background: var(--jaune-bg); color: var(--jaune); }
+        .sc.p-orange { background: var(--orange-bg); color: var(--orange); }
+        .sc.p-gris { background: var(--gris-bg); color: var(--gris); }
+
+        /* Messages et états vides */
+        .td-toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 2000; background: var(--ink); color: #fff; border-radius: 10px; padding: 13px 20px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 12px; box-shadow: 0 18px 40px -16px rgba(10, 13, 11, .6); animation: td-toast .35s var(--ease); max-width: calc(100vw - 32px); }
+        .td-toast::before { content: ""; width: 10px; height: 10px; background: var(--go); border-radius: 2px; transform: rotate(45deg); flex: none; }
+        @keyframes td-toast { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
+        .td-vide { margin-top: 22px; text-align: center; background: var(--surface); border: 1px dashed var(--line-strong); border-radius: var(--radius); padding: 46px 24px; color: var(--ink-2); line-height: 1.7; }
+        .td-vide .gros { font-family: var(--titre); font-weight: 700; font-size: 24px; letter-spacing: -.02em; color: var(--ink); display: block; margin-bottom: 6px; }
+        .td-vide a { color: var(--ink); font-weight: 700; text-decoration-color: var(--go); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+        .td-rest { margin-top: 20px; font-size: 13px; color: var(--ink-3); }
+
+        @media (max-width: 900px) {
+            .td-kpis { grid-template-columns: repeat(2, 1fr); }
+            .td-detail { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 640px) {
+            .td-page { padding-top: 20px; }
+            .td-hero { grid-template-columns: 1fr; padding: 22px 20px; }
+            .td-anneau { width: 108px; height: 108px; order: -1; }
+            .td-anneau-centre b { font-size: 28px; }
+            .td-hero p { font-size: 16px; }
+            .td-focus { padding: 22px 20px; }
+            .td-focus-id { gap: 12px; }
+            .td-avatar { width: 44px; height: 44px; font-size: 16px; }
+            .td-kpi { padding: 12px 14px; gap: 10px; }
+            .td-kpi-ico { width: 36px; height: 36px; }
+            .td-kpi-val { font-size: 24px; }
+            .td-ligne-main { padding: 12px 4px 12px 12px; gap: 10px; }
+            .td-ligne .td-avatar { display: none; }
+            .td-rapides { display: none; }
+            .td-ligne-tete { padding-right: 8px; }
+            .td-ligne-meta .td-action-ico { display: none; }
+            .td-groupe-tete .aide { display: none; }
+            .td-fait .form-row { grid-template-columns: 1fr; }
+            .td-detail { padding: 16px 14px; }
+            .td-ligne-titre, .td-ligne-motif { white-space: normal; }
+            .td-ligne-motif { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .td-kpi, .td-rdv, .td-focus, .td-ligne-wrap, .td-anneau .neon, .td-anneau .encre { transition: none; }
+            .td-etiquette::before, .td-conf, .td-detail, .td-toast { animation: none; }
+        }
     </style>
 </head>
 <body>
     <div id="root"></div>
     <script type="text/babel">
-        const { useState, useEffect, useMemo } = React;
+        const { useState, useEffect, useMemo, useRef } = React;
 
         const API_URL = 'https://saas-immobilier-921a.onrender.com';
         const fmt = (n) => Number(n || 0).toLocaleString('fr-FR');
@@ -70,12 +235,29 @@
 
         const STATUTS = { nouveau: 'Nouveau', contacte: 'Contacté', visite: 'Visite', offre: 'Offre' };
         const GROUPES = [
-            ['urgent', 'À faire en premier', 'Visites du jour, demandes de visite, relances en retard, prospects restés sans réponse.'],
-            ['important', 'À faire dans la journée', 'Relances du jour, nouveaux prospects, prospects chauds à rappeler.'],
+            ['urgent', 'À faire en premier', 'Visites du jour, demandes de visite, relances en retard.'],
+            ['important', 'Dans la journée', 'Relances du jour, nouveaux prospects, prospects chauds.'],
             ['normal', 'Si vous avez un moment', 'Biens à proposer, prospects à réveiller.']
         ];
         const CANAUX = { telephone: 'Appel passé', email: 'E-mail envoyé', whatsapp: 'Message WhatsApp envoyé', visite: 'Visite effectuée' };
 
+        // ---------- Icônes ----------
+        const Ico = ({ d, children, cls }) => (
+            <svg className={cls || 'td-icone'} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                {d ? <path d={d} /> : children}
+            </svg>
+        );
+        const IcoTel = (p) => <Ico {...p} d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" />;
+        const IcoMail = (p) => <Ico {...p}><rect x="3" y="5" width="18" height="14" rx="2" /><polyline points="3 7 12 13 21 7" /></Ico>;
+        const IcoCal = (p) => <Ico {...p}><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></Ico>;
+        const IcoChat = (p) => <Ico {...p} d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z" />;
+        const IcoCheck = (p) => <Ico {...p}><polyline points="20 6 9 17 4 12" /></Ico>;
+        const IcoChev = (p) => <Ico {...p}><polyline points="6 9 12 15 18 9" /></Ico>;
+        const IcoLoupe = (p) => <Ico {...p}><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></Ico>;
+        const IcoListe = (p) => <Ico {...p}><line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" /><circle cx="3.5" cy="6" r="1" /><circle cx="3.5" cy="12" r="1" /><circle cx="3.5" cy="18" r="1" /></Ico>;
+        const ICONE_ACTION = { appeler: IcoTel, email: IcoMail, visite: IcoCal, completer: IcoListe };
+
+        // ---------- Utilitaires (inchangés) ----------
         // Numéro au format international sans « + » (06 12 34 56 78 -> 33612345678), pour tel: et WhatsApp.
         function numeroInternational(tel) {
             var d = String(tel || '').replace(/[^\d+]/g, '');
@@ -96,6 +278,15 @@
             if (j <= 0) return "aujourd'hui";
             return j === 1 ? 'hier' : `il y a ${j} jours`;
         };
+        const initiales = (nom) => {
+            const mots = String(nom || '').replace(/[()]/g, ' ').trim().split(/\s+/).filter((m) => /[A-Za-zÀ-ÿ]/.test(m));
+            if (mots.length === 0) return '?';
+            return ((mots[0][0] || '') + (mots.length > 1 ? mots[1][0] : '')).toUpperCase();
+        };
+        const heureCourte = (iso) => {
+            const d = new Date(iso);
+            return `${d.getHours()}h${String(d.getMinutes()).padStart(2, '0')}`;
+        };
 
         // « Reporter à demain » : mémorisé dans ce navigateur, pour la journée seulement.
         function lireReportees(jour) {
@@ -107,9 +298,19 @@
         function ecrireReportees(jour, ids) {
             try { localStorage.setItem('zelyro_taches_reportees', JSON.stringify({ jour, ids })); } catch (e) { /* ignoré */ }
         }
+        // Tâches terminées aujourd'hui depuis ce navigateur : sert à l'anneau de progression.
+        function lireFaits(jour) {
+            try {
+                const brut = JSON.parse(localStorage.getItem('zelyro_taches_faits') || '{}');
+                return brut.jour === jour && Number.isFinite(brut.n) ? brut.n : 0;
+            } catch (e) { return 0; }
+        }
+        function ecrireFaits(jour, n) {
+            try { localStorage.setItem('zelyro_taches_faits', JSON.stringify({ jour, n })); } catch (e) { /* ignoré */ }
+        }
 
         // Recherche : insensible à la casse et aux accents ; tous les mots saisis doivent se retrouver.
-        const normaliser = (x) => String(x == null ? '' : x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        const normaliser = (x) => String(x == null ? '' : x).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
         const chiffres = (x) => String(x == null ? '' : x).replace(/\D/g, '');
         const motsRecherche = (q) => normaliser(q).split(/\s+/).filter(Boolean);
         const correspond = (mots, parties) => {
@@ -123,132 +324,270 @@
             ...t.motifs.map((m) => m.texte), ...t.contexte];
         const partiesVisite = (v) => [v.lead.name, v.lead.phone, v.lead.email, v.lead.location, v.bien, v.libelle, v.responsable];
 
-        // Visite confirmée plus lointaine que 48 h (rendez-vous pris par le prospect ou fixé par l'agent).
-        function LigneVisite({ v }) {
-            const l = v.lead;
-            const tel = numeroInternational(l.phone);
-            const niveau = NIVEAUX[l.quality] || NIVEAUX.cold;
+        // ---------- Petits composants ----------
+        // Nombre qui « monte » jusqu'à sa valeur.
+        function Compteur({ valeur }) {
+            const [affiche, setAffiche] = useState(valeur);
+            const depart = useRef(valeur);
+            useEffect(() => {
+                const reduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                if (reduit || depart.current === valeur) { setAffiche(valeur); depart.current = valeur; return undefined; }
+                const de = depart.current, a = valeur, t0 = performance.now();
+                let raf;
+                const pas = (t) => {
+                    const p = Math.min(1, (t - t0) / 600);
+                    setAffiche(Math.round(de + (a - de) * (1 - Math.pow(1 - p, 3))));
+                    if (p < 1) raf = requestAnimationFrame(pas); else depart.current = a;
+                };
+                raf = requestAnimationFrame(pas);
+                return () => cancelAnimationFrame(raf);
+            }, [valeur]);
+            return <>{affiche}</>;
+        }
+
+        function Score({ l }) {
+            return <span className={`sc ${palier(l.score, l.quality)}`} title={(NIVEAUX[l.quality] || NIVEAUX.cold)[0]}>{l.score}<small>/100</small></span>;
+        }
+
+        function Anneau({ faits, restants }) {
+            const total = faits + restants;
+            const p = total === 0 ? 0 : faits / total;
+            const C = 2 * Math.PI * 52;
+            const dash = `${Math.max(0, p * C)} ${C}`;
             return (
-                <div className="tache normal">
-                    <div className="tache-haut">
-                        <div>
-                            <div className="tache-titre">Visite avec {l.name}</div>
-                            <div className="visite-quand">{v.libelle}{v.bien ? ` · ${v.bien}` : ''}</div>
-                            {v.responsable && <div className="resp">Responsable : {v.responsable}</div>}
-                        </div>
-                        <div className="tache-badges">
-                            <span className={`badge ${niveau[1]} ${palier(l.score, l.quality)}`}>{niveau[0]} · {l.score}/100</span>
-                            {l.proprietaire === true && <span className="chip-proprio">⌂ Déjà propriétaire</span>}
-                            <span className={`statut-badge statut-${l.status}`}>{STATUTS[l.status] || l.status}</span>
-                        </div>
-                    </div>
-                    <div className="tache-actions">
-                        {tel.length >= 9 && <a className="btn petit secondary" href={`tel:+${tel}`}>Appeler</a>}
-                        <a className="btn petit secondary" href={`/leads-profile.html?id=${l.id}`}>Voir la fiche</a>
+                <div className="td-anneau" role="img" aria-label={`${faits} tâche${faits > 1 ? 's' : ''} faite${faits > 1 ? 's' : ''} sur ${total}`}>
+                    <svg viewBox="0 0 132 132">
+                        <circle className="piste" cx="66" cy="66" r="52" />
+                        {p > 0 && <circle className="neon" cx="66" cy="66" r="52" strokeDasharray={dash} />}
+                        {p > 0 && <circle className="encre" cx="66" cy="66" r="52" strokeDasharray={dash} />}
+                    </svg>
+                    <div className="td-anneau-centre">
+                        <b><Compteur valeur={faits} />/{total}</b>
+                        <span>faites</span>
                     </div>
                 </div>
             );
         }
 
-        function Carte({ t, user, onFait, onReporter, enCours }) {
-            const [ouvert, setOuvert] = useState(false);
-            const [canal, setCanal] = useState(t.action === 'email' ? 'email' : t.action === 'visite' ? 'visite' : 'telephone');
-            const [note, setNote] = useState('');
-            const [erreur, setErreur] = useState(null);
+        function Confettis() {
+            const pieces = useMemo(() => Array.from({ length: 16 }, (_, i) => ({
+                x: Math.round((Math.random() - 0.5) * 420), y: Math.round(-30 - Math.random() * 130),
+                r: Math.round((Math.random() - 0.5) * 360) + 'deg', d: (i % 8) * 60 + 'ms'
+            })), []);
+            return <>{pieces.map((c, i) => <span key={i} className="td-conf" style={{ '--x': c.x + 'px', '--y': c.y + 'px', '--r': c.r, '--d': c.d }} />)}</>;
+        }
+
+        // Contacts proposés pour une tâche (appel, WhatsApp, e-mail, fiche).
+        function useContacts(t, user) {
             const l = t.lead;
             const tel = numeroInternational(l.phone);
             const peutAppeler = tel.length >= 9;
             const prenom = prenomPourMessage(l.name);
-            const niveau = NIVEAUX[l.quality] || NIVEAUX.cold;
             const texteWhatsApp = `Bonjour${prenom ? ' ' + prenom : ''}, je vous contacte suite à votre demande${user && user.company_name ? ' auprès de ' + user.company_name : ''}. Quand seriez-vous disponible pour en parler ?`;
-            const principal = t.action;
+            return {
+                tel, peutAppeler,
+                hrefTel: peutAppeler ? `tel:+${tel}` : null,
+                hrefWhatsApp: peutAppeler ? `https://wa.me/${tel}?text=${encodeURIComponent(texteWhatsApp)}` : null,
+                hrefMail: t.proposition ? `/propositions.html?id=${l.id}` : (l.email ? `mailto:${l.email}` : null),
+                libelleMail: t.proposition ? "Préparer l'e-mail avec les biens" : 'Écrire un e-mail',
+                hrefFiche: `/leads-profile.html?id=${l.id}`
+            };
+        }
 
+        // Formulaire « C'est fait » (commun à la grande carte et aux lignes).
+        function FormFait({ t, onFait, enCours, onFermer }) {
+            const [canal, setCanal] = useState(t.action === 'email' ? 'email' : t.action === 'visite' ? 'visite' : 'telephone');
+            const [note, setNote] = useState('');
+            const [erreur, setErreur] = useState(null);
+            const l = t.lead;
             const valider = async () => {
                 setErreur(null);
                 const ok = await onFait(t, canal, note.trim());
                 if (!ok) setErreur("L'enregistrement a échoué. Réessayez.");
             };
-
             return (
-                <div className={`tache ${t.priorite}`}>
-                    <div className="tache-haut">
+                <div className="td-fait">
+                    <div className="form-row">
+                        <div className="form-group">
+                            <label>Ce que vous avez fait</label>
+                            <select value={canal} onChange={(e) => setCanal(e.target.value)}>
+                                {Object.keys(CANAUX).map((k) => <option key={k} value={k}>{CANAUX[k]}</option>)}
+                            </select>
+                        </div>
+                        <div className="form-group">
+                            <label>Note pour la fiche (facultatif)</label>
+                            <input type="text" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)}
+                                onKeyDown={(e) => { if (e.key === 'Enter' && !enCours) valider(); }}
+                                placeholder="Ce qui s'est dit, la suite à donner..." />
+                        </div>
+                    </div>
+                    {erreur && <div className="error" style={{ marginBottom: 10 }}>{erreur}</div>}
+                    <div className="btn-ligne">
+                        <button className="btn petit" disabled={enCours} onClick={valider}>{enCours ? 'Enregistrement...' : 'Enregistrer dans la fiche'}</button>
+                        <button className="btn petit secondary" onClick={onFermer}>Annuler</button>
+                    </div>
+                    <p className="field-hint" style={{ color: 'inherit', opacity: .7 }}>Inscrit dans l'historique du prospect{l.status === 'nouveau' ? ", le passe en « Contacté »" : ''} et clôt ses relances échues.</p>
+                </div>
+            );
+        }
+
+        // La grande carte : la prochaine chose à faire.
+        function Focus({ t, rang, total, user, onFait, onReporter, onPasser, enCours, sortant }) {
+            const [ouvert, setOuvert] = useState(false);
+            useEffect(() => { setOuvert(false); }, [t.lead.id]);
+            const c = useContacts(t, user);
+            const l = t.lead;
+            const principal = t.action;
+            const A = ICONE_ACTION[principal] || IcoListe;
+            const motif = t.motifs[0];
+            const suite = t.motifs[1];
+            const puces = [...t.contexte].slice(0, 4);
+            return (
+                <section className={`td-focus${sortant ? ' sort' : ''}`} aria-label="La prochaine chose à faire">
+                    <div className="td-focus-haut">
+                        <span className="td-etiquette">La prochaine chose à faire</span>
+                        <span className="td-focus-rang">{rang} sur {total}{total > 1 ? ' · ' : ''}{total > 1 && <button className="td-btn-lien" onClick={onPasser}>Passer à la suivante</button>}</span>
+                    </div>
+                    <div className="td-focus-id">
+                        <div className="td-avatar" aria-hidden="true">{initiales(l.name)}</div>
                         <div>
-                            <div className="tache-titre">{t.titre}</div>
-                            {t.responsable && <div className="resp">Responsable : {t.responsable}</div>}
-                        </div>
-                        <div className="tache-badges">
-                            <span className={`badge ${niveau[1]} ${palier(l.score, l.quality)}`}>{niveau[0]} · {l.score}/100</span>
-                            {l.proprietaire === true && <span className="chip-proprio">⌂ Déjà propriétaire</span>}
-                            <span className={`statut-badge statut-${l.status}`}>{STATUTS[l.status] || l.status}</span>
+                            <h2>{t.titre}</h2>
+                            {t.responsable && <div className="resp" style={{ color: 'rgba(255,255,255,.6)', marginTop: 4 }}>Responsable : {t.responsable}</div>}
                         </div>
                     </div>
-
-                    <ul className="tache-motifs">
-                        {t.motifs.map((m, i) => <li key={i}>{m.texte}</li>)}
-                    </ul>
-
-                    {t.proposition && (principal === 'email' || t.motifs.some((m) => m.genre === 'proposer' || m.genre === 'dormant')) && (
-                        <div className="tache-proposition">
-                            Bien à lui proposer : {t.proposition.title}
-                            {t.proposition.price ? `, ${fmt(t.proposition.price)} €${t.proposition.transaction === 'location' ? ' par mois' : ''}` : ''}
-                            {' '}(compatibilité {t.proposition.score} %).
-                        </div>
-                    )}
-
-                    {t.relances.length > 0 && (
-                        <div className="tache-relances">
-                            Relance{t.relances.length > 1 ? 's' : ''} prévue{t.relances.length > 1 ? 's' : ''} : {t.relances.map((r) => r.label).join(' ; ')}
-                        </div>
-                    )}
-
-                    {t.contexte.length > 0 && (
-                        <div className="tache-infos">
-                            {t.contexte.map((c, i) => <span className="puce" key={i}>{c}</span>)}
-                        </div>
-                    )}
-
-                    <div className="tache-contact">
-                        {l.phone ? <span>Téléphone : <a href={peutAppeler ? `tel:+${tel}` : undefined}>{l.phone}</a></span> : <span>Pas de numéro de téléphone</span>}
-                        {l.email ? <span>E-mail : <a href={`mailto:${l.email}`}>{l.email}</a></span> : <span>Pas d'adresse e-mail</span>}
-                        {t.derniere_action && <span>Dernière action de votre part : {depuis(t.derniere_action)}</span>}
+                    {motif && <p className="td-focus-motif">{motif.texte}</p>}
+                    {suite && <p className="td-focus-motif">{suite.texte}</p>}
+                    <div className="td-puces">
+                        <Score l={l} />
+                        <span className="puce">{STATUTS[l.status] || l.status}</span>
+                        {l.proprietaire === true && <span className="puce">⌂ Déjà propriétaire</span>}
+                        {puces.map((p, i) => <span className="puce" key={i}>{p}</span>)}
+                        {t.proposition && <span className="puce">Bien à proposer : {t.proposition.title} ({t.proposition.score} %)</span>}
                     </div>
-
-                    <div className="tache-actions">
-                        {peutAppeler && <a className={principal === 'appeler' || principal === 'visite' ? 'btn petit' : 'btn petit secondary'} href={`tel:+${tel}`}>Appeler</a>}
-                        {peutAppeler && <a className="btn petit secondary" target="_blank" rel="noopener noreferrer"
-                            href={`https://wa.me/${tel}?text=${encodeURIComponent(texteWhatsApp)}`}>WhatsApp</a>}
-                        {t.proposition
-                            ? <a className={principal === 'email' ? 'btn petit' : 'btn petit secondary'} href={`/propositions.html?id=${l.id}`}>Préparer l'e-mail avec les biens</a>
-                            : (l.email && <a className={principal === 'email' ? 'btn petit' : 'btn petit secondary'} href={`mailto:${l.email}`}>Écrire un e-mail</a>)}
-                        <a className="btn petit secondary" href={`/leads-profile.html?id=${l.id}`}>Voir la fiche</a>
+                    <div className="td-focus-actions">
+                        {principal === 'email'
+                            ? (c.hrefMail && <a className="btn td-icone-btn" href={c.hrefMail}><IcoMail />{c.libelleMail}</a>)
+                            : (c.hrefTel
+                                ? <a className="btn td-icone-btn" href={c.hrefTel}><IcoTel />Appeler</a>
+                                : <a className="btn td-icone-btn" href={c.hrefFiche}><A />Ouvrir la fiche</a>)}
+                        {principal !== 'email' && c.hrefMail && <a className="btn secondary td-icone-btn" href={c.hrefMail}><IcoMail />{c.libelleMail}</a>}
+                        {principal === 'email' && c.hrefTel && <a className="btn secondary td-icone-btn" href={c.hrefTel}><IcoTel />Appeler</a>}
+                        {c.hrefWhatsApp && <a className="btn secondary td-icone-btn" href={c.hrefWhatsApp} target="_blank" rel="noopener noreferrer"><IcoChat />WhatsApp</a>}
                         <span style={{ flex: 1 }}></span>
-                        <button className="btn petit secondary" onClick={() => onReporter(t)}>Reporter à demain</button>
-                        <button className="btn petit" onClick={() => setOuvert(!ouvert)} aria-expanded={ouvert}>C'est fait</button>
+                        <button className="btn fait td-icone-btn" onClick={() => setOuvert(!ouvert)} aria-expanded={ouvert}><IcoCheck />C'est fait</button>
                     </div>
+                    <div className="td-focus-actions" style={{ marginTop: 12 }}>
+                        <a className="td-btn-lien" href={c.hrefFiche}>Voir la fiche</a>
+                        <button className="td-btn-lien" onClick={() => onReporter(t)}>Reporter à demain</button>
+                        {t.derniere_action && <span style={{ fontSize: 13, color: 'rgba(255,255,255,.55)' }}>Dernière action de votre part : {depuis(t.derniere_action)}</span>}
+                    </div>
+                    {ouvert && <FormFait t={t} onFait={onFait} enCours={enCours} onFermer={() => setOuvert(false)} />}
+                </section>
+            );
+        }
 
-                    {ouvert && (
-                        <div className="tache-fait">
-                            <div className="form-row">
-                                <div className="form-group">
-                                    <label>Ce que vous avez fait</label>
-                                    <select value={canal} onChange={(e) => setCanal(e.target.value)}>
-                                        {Object.keys(CANAUX).map((k) => <option key={k} value={k}>{CANAUX[k]}</option>)}
-                                    </select>
-                                </div>
-                                <div className="form-group">
-                                    <label>Note pour la fiche (facultatif)</label>
-                                    <input type="text" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)}
-                                        placeholder="Ce qui s'est dit, la suite à donner..." />
-                                </div>
-                            </div>
-                            {erreur && <div className="error" style={{ marginBottom: 10 }}>{erreur}</div>}
-                            <div className="btn-ligne">
-                                <button className="btn petit" disabled={enCours} onClick={valider}>{enCours ? 'Enregistrement...' : 'Enregistrer dans la fiche'}</button>
-                                <button className="btn petit secondary" onClick={() => setOuvert(false)}>Annuler</button>
-                            </div>
-                            <p className="field-hint">Inscrit dans l'historique du prospect{l.status === 'nouveau' ? ", le passe en « Contacté »" : ''} et clôt ses relances échues.</p>
+        // Une ligne compacte, qui se déplie au clic.
+        function Ligne({ t, user, ouverte, onBascule, onFait, onReporter, onMettreEnAvant, enCours, sortant }) {
+            const [fait, setFait] = useState(false);
+            useEffect(() => { if (!ouverte) setFait(false); }, [ouverte]);
+            const c = useContacts(t, user);
+            const l = t.lead;
+            const A = ICONE_ACTION[t.action] || IcoListe;
+            return (
+                <div className={`td-ligne-wrap${sortant ? ' sort' : ''}`}>
+                    <div className={`td-ligne ${t.priorite}${ouverte ? ' ouverte' : ''}`}>
+                        <div className="td-ligne-tete">
+                            <button className="td-ligne-main" onClick={onBascule} aria-expanded={ouverte}>
+                                <span className="td-avatar" aria-hidden="true">{initiales(l.name)}</span>
+                                <span className="td-ligne-txt">
+                                    <span className="td-ligne-titre">{t.titre}</span>
+                                    <span className="td-ligne-motif">{t.motifs[0] ? t.motifs[0].texte : ''}</span>
+                                </span>
+                                <span className="td-ligne-meta">
+                                    <span className="td-action-ico"><A /></span>
+                                    <Score l={l} />
+                                    <IcoChev cls="td-chev" />
+                                </span>
+                            </button>
+                            <span className="td-rapides">
+                                {c.hrefTel && <a className="td-rond" href={c.hrefTel} title="Appeler" aria-label={`Appeler ${l.name}`}><IcoTel /></a>}
+                                {c.hrefWhatsApp && <a className="td-rond" href={c.hrefWhatsApp} target="_blank" rel="noopener noreferrer" title="WhatsApp" aria-label={`WhatsApp à ${l.name}`}><IcoChat /></a>}
+                                <button className="td-rond" title="C'est fait" aria-label={`Marquer comme fait : ${l.name}`} onClick={() => { if (!ouverte) onBascule(); setFait(true); }}><IcoCheck /></button>
+                            </span>
                         </div>
-                    )}
+                        {ouverte && (
+                            <div className="td-detail">
+                                <div>
+                                    <ul className="tache-motifs">
+                                        {t.motifs.map((m, i) => <li key={i}>{m.texte}</li>)}
+                                    </ul>
+                                    {t.proposition && (t.action === 'email' || t.motifs.some((m) => m.genre === 'proposer' || m.genre === 'dormant')) && (
+                                        <div className="tache-proposition">
+                                            Bien à lui proposer : {t.proposition.title}
+                                            {t.proposition.price ? `, ${fmt(t.proposition.price)} €${t.proposition.transaction === 'location' ? ' par mois' : ''}` : ''}
+                                            {' '}(compatibilité {t.proposition.score} %).
+                                        </div>
+                                    )}
+                                    {t.relances.length > 0 && (
+                                        <div className="tache-relances">
+                                            Relance{t.relances.length > 1 ? 's' : ''} prévue{t.relances.length > 1 ? 's' : ''} : {t.relances.map((r) => r.label).join(' ; ')}
+                                        </div>
+                                    )}
+                                    {(t.contexte.length > 0 || l.proprietaire === true) && (
+                                        <div className="tache-infos">
+                                            <span className={`statut-badge statut-${l.status}`}>{STATUTS[l.status] || l.status}</span>
+                                            {l.proprietaire === true && <span className="chip-proprio">⌂ Déjà propriétaire</span>}
+                                            {t.contexte.map((x, i) => <span className="puce" key={i}>{x}</span>)}
+                                        </div>
+                                    )}
+                                </div>
+                                <div className="td-contact">
+                                    {l.phone ? <span>Téléphone : <a href={c.hrefTel || undefined}>{l.phone}</a></span> : <span className="vide">Pas de numéro de téléphone</span>}
+                                    {l.email ? <span>E-mail : <a href={`mailto:${l.email}`}>{l.email}</a></span> : <span className="vide">Pas d'adresse e-mail</span>}
+                                    {t.derniere_action && <span className="vide">Dernière action de votre part : {depuis(t.derniere_action)}</span>}
+                                    {t.responsable && <span className="vide">Responsable : {t.responsable}</span>}
+                                </div>
+                                <div className="td-detail-bas">
+                                    <div className="td-detail-actions">
+                                        {c.hrefTel && <a className={`btn petit td-icone-btn${t.action === 'appeler' || t.action === 'visite' ? '' : ' secondary'}`} href={c.hrefTel}><IcoTel />Appeler</a>}
+                                        {c.hrefWhatsApp && <a className="btn petit secondary td-icone-btn" href={c.hrefWhatsApp} target="_blank" rel="noopener noreferrer"><IcoChat />WhatsApp</a>}
+                                        {c.hrefMail && <a className={`btn petit td-icone-btn${t.action === 'email' ? '' : ' secondary'}`} href={c.hrefMail}><IcoMail />{c.libelleMail}</a>}
+                                        <a className="btn petit secondary" href={c.hrefFiche}>Voir la fiche</a>
+                                        <span style={{ flex: 1 }}></span>
+                                        <button className="td-btn-lien" onClick={onMettreEnAvant}>Traiter en premier</button>
+                                        <button className="td-btn-lien" onClick={() => onReporter(t)}>Reporter à demain</button>
+                                        <button className="btn petit td-icone-btn" onClick={() => setFait(!fait)} aria-expanded={fait}><IcoCheck />C'est fait</button>
+                                    </div>
+                                    {fait && <FormFait t={t} onFait={onFait} enCours={enCours} onFermer={() => setFait(false)} />}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        // Visite confirmée plus lointaine que 48 h (rendez-vous pris par le prospect ou fixé par l'agent).
+        function LigneVisite({ v }) {
+            const l = v.lead;
+            const c = useContacts({ lead: l, proposition: null }, null);
+            return (
+                <div className="td-ligne-wrap">
+                    <div className="td-ligne">
+                        <div className="td-ligne-tete">
+                            <a className="td-ligne-main" href={c.hrefFiche} style={{ textDecoration: 'none' }}>
+                                <span className="td-avatar" aria-hidden="true">{initiales(l.name)}</span>
+                                <span className="td-ligne-txt">
+                                    <span className="td-ligne-titre">Visite avec {l.name}</span>
+                                    <span className="td-ligne-motif"><span className="td-visite-quand">{v.libelle}</span>{v.bien ? ` · ${v.bien}` : ''}{v.responsable ? ` · ${v.responsable}` : ''}</span>
+                                </span>
+                                <span className="td-ligne-meta"><span className="td-action-ico"><IcoCal /></span><Score l={l} /></span>
+                            </a>
+                            <span className="td-rapides" style={{ opacity: 1 }}>
+                                {c.hrefTel && <a className="td-rond" href={c.hrefTel} title="Appeler" aria-label={`Appeler ${l.name}`}><IcoTel /></a>}
+                            </span>
+                        </div>
+                    </div>
                 </div>
             );
         }
@@ -263,6 +602,15 @@
             const [voirReportees, setVoirReportees] = useState(false);
             const [enCours, setEnCours] = useState(false);
             const [recherche, setRecherche] = useState('');
+            const [faits, setFaits] = useState(0);
+            const [focusId, setFocusId] = useState(null);
+            const [ouverteId, setOuverteId] = useState(null);
+            const [ouverts, setOuverts] = useState({ urgent: true, important: true, normal: false });
+            const [sortants, setSortants] = useState([]);
+            const [fete, setFete] = useState(false);
+            const dernierRang = useRef(0);
+            const restantsAvant = useRef(null);
+            const refFocus = useRef(null);
 
             const handleLogout = () => {
                 localStorage.removeItem('token');
@@ -286,6 +634,7 @@
                     const d = await appel('/api/v1/taches');
                     setData(d);
                     setReportees(lireReportees(d.date));
+                    setFaits(lireFaits(d.date));
                     setErreur(null);
                 } catch (e) {
                     setErreur(e.message);
@@ -300,12 +649,25 @@
                 return () => clearInterval(id);
             }, []);
 
+            // Le message de confirmation s'efface tout seul.
+            useEffect(() => {
+                if (!message) return undefined;
+                const id = setTimeout(() => setMessage(null), 4500);
+                return () => clearTimeout(id);
+            }, [message]);
+
             const faire = async (t, canal, note) => {
                 setEnCours(true);
                 try {
                     await appel(`/api/v1/leads/${t.lead.id}/contact-fait`, { method: 'POST', body: JSON.stringify({ canal, note }) });
+                    const n = faits + 1;
+                    setFaits(n);
+                    if (data) ecrireFaits(data.date, n);
                     setMessage(`C'est noté dans la fiche de ${t.lead.name}.`);
+                    setSortants((s) => [...s, t.lead.id]);
+                    await new Promise((r) => setTimeout(r, 320));
                     await charger();
+                    setSortants((s) => s.filter((x) => x !== t.lead.id));
                     return true;
                 } catch (e) {
                     return false;
@@ -316,8 +678,12 @@
 
             const reporter = (t) => {
                 const ids = [...reportees, t.lead.id];
-                setReportees(ids);
-                ecrireReportees(data.date, ids);
+                setSortants((s) => [...s, t.lead.id]);
+                setTimeout(() => {
+                    setReportees(ids);
+                    ecrireReportees(data.date, ids);
+                    setSortants((s) => s.filter((x) => x !== t.lead.id));
+                }, 300);
                 setMessage(`${t.lead.name} reviendra demain dans votre liste.`);
             };
             const ramener = () => { setReportees([]); ecrireReportees(data.date, []); setVoirReportees(false); };
@@ -341,9 +707,71 @@
             }, [data, filtre, mots, voirReportees]);
             const nbReportees = taches.filter((t) => reportees.includes(t.lead.id)).length;
 
-            const dateLongue = data ? new Date(data.date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
             const c = data ? data.compteurs : null;
+            const restants = c ? Math.max(0, c.total - nbReportees) : 0;
+
+            // Tâche mise en avant : celle choisie, sinon la première de la liste.
+            let focus = null;
+            if (!voirReportees && visibles.length > 0) {
+                let idx = visibles.findIndex((t) => t.lead.id === focusId);
+                if (idx < 0) idx = Math.min(dernierRang.current, visibles.length - 1);
+                focus = visibles[idx];
+                dernierRang.current = idx;
+            }
+            const autres = visibles.filter((t) => t !== focus);
+            const passer = () => {
+                if (visibles.length < 2 || !focus) return;
+                const idx = visibles.indexOf(focus);
+                setFocusId(visibles[(idx + 1) % visibles.length].lead.id);
+            };
+            const mettreEnAvant = (t) => {
+                setFocusId(t.lead.id);
+                setOuverteId(null);
+                if (refFocus.current) refFocus.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            };
+            const aller = (t) => {
+                setFiltre('tout'); setRecherche(''); setVoirReportees(false);
+                setFocusId(t.lead.id);
+                setTimeout(() => { if (refFocus.current) refFocus.current.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30);
+            };
+
+            // Petite fête quand la liste du jour est vidée.
+            useEffect(() => {
+                if (!data) return undefined;
+                if (restantsAvant.current !== null && restantsAvant.current > 0 && restants === 0 && faits > 0) {
+                    setFete(true);
+                    const id = setTimeout(() => setFete(false), 2600);
+                    restantsAvant.current = restants;
+                    return () => clearTimeout(id);
+                }
+                restantsAvant.current = restants;
+                return undefined;
+            }, [restants, data]);
+
+            // Visites du jour et de demain, en frise.
+            const frise = useMemo(() => taches.filter((t) => t.action === 'visite' && t.rdv && t.rdv.debut && !reportees.includes(t.lead.id))
+                .sort((a, b) => new Date(a.rdv.debut) - new Date(b.rdv.debut)), [taches, reportees]);
+
+            const dateLongue = data ? new Date(data.date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
             const prenom = data && data.prenom ? data.prenom : (user && user.first_name) || '';
+            const soir = new Date().getHours() >= 18;
+
+            let phrase = '';
+            if (c) {
+                if (restants === 0) phrase = faits > 0 ? 'Tout est traité pour aujourd\'hui. Belle journée de travail.' : "Rien à traiter pour l'instant. Les nouveaux prospects et relances apparaîtront ici.";
+                else if (faits === 0) phrase = `${restants} prospect${restants > 1 ? 's' : ''} à traiter${c.urgentes ? `, dont ${c.urgentes} en priorité` : ''}. Commencez par la carte noire : c'est la plus utile à faire maintenant.`;
+                else if (restants <= 3) phrase = `Plus que ${restants} à traiter : vous y êtes presque.`;
+                else phrase = `${faits} tâche${faits > 1 ? 's' : ''} faite${faits > 1 ? 's' : ''}, ${restants} à traiter${c.urgentes ? `, dont ${c.urgentes} en priorité` : ''}. Bon rythme.`;
+            }
+
+            const KPIS = c ? [
+                ['tout', 'À traiter', restants, IcoListe],
+                ['appels', 'Appels', c.appels, IcoTel],
+                ['emails', 'E-mails', c.emails, IcoMail],
+                ['visites', 'Visites', c.visites, IcoCal]
+            ] : [];
+
+            const filtreActif = filtre !== 'tout' || mots.length > 0;
 
             return (
                 <>
@@ -367,97 +795,134 @@
                         </div>
                     </header>
 
-                    <div className="container">
-                        <div className="tete-taches">
-                            <div>
-                                <h1 className="page-title">À faire</h1>
-                                <p className="page-subtitle" style={{ marginBottom: 0 }}>
-                                    {data ? `${dateLongue.charAt(0).toUpperCase()}${dateLongue.slice(1)}. ` : ''}
-                                    {prenom ? `Bonjour ${prenom}. ` : ''}
-                                    {c ? (c.total === 0 ? "Rien à traiter pour l'instant." : `${c.total} prospect${c.total > 1 ? 's' : ''} à traiter${c.urgentes ? `, dont ${c.urgentes} en priorité` : ''}.`) : ''}
-                                </p>
-                            </div>
-                            <button className="btn petit secondary" onClick={charger}>Actualiser</button>
-                        </div>
-
-                        {erreur && <div className="error" style={{ marginTop: 16 }}>Erreur: {erreur}</div>}
-                        {message && <div className="toast-ok" style={{ marginTop: 16 }} role="status">{message}</div>}
+                    <div className="container td-page">
+                        {erreur && <div className="error" style={{ marginBottom: 16 }}>Erreur: {erreur}</div>}
 
                         {!data ? (
                             !erreur && <div className="loading"><div className="loader"></div></div>
                         ) : (
                             <>
-                                <div className="stats-grid" style={{ marginTop: 24, marginBottom: 18 }}>
-                                    <div className="stat-card"><div className="stat-value">{c.total}</div><div className="stat-label">À traiter</div></div>
-                                    <div className="stat-card"><div className="stat-value">{c.appels}</div><div className="stat-label">Appels</div></div>
-                                    <div className="stat-card"><div className="stat-value">{c.emails}</div><div className="stat-label">E-mails</div></div>
-                                    <div className="stat-card"><div className="stat-value">{c.visites}</div><div className="stat-label">Visites</div></div>
+                                <section className="td-hero">
+                                    {fete && <Confettis />}
+                                    <div>
+                                        <div className="td-date">{dateLongue.charAt(0).toUpperCase()}{dateLongue.slice(1)}</div>
+                                        <h1>{soir ? 'Bonsoir' : 'Bonjour'}{prenom ? ` ${prenom}` : ''}</h1>
+                                        <p>{phrase}</p>
+                                        <div className="td-hero-pied">
+                                            <button className="td-btn-lien" onClick={charger}>Actualiser</button>
+                                            {nbReportees > 0 && (
+                                                <button className="td-btn-lien" onClick={() => setVoirReportees(!voirReportees)}>
+                                                    {voirReportees ? 'Revenir à la liste' : `Reportées à demain (${nbReportees})`}
+                                                </button>
+                                            )}
+                                            {voirReportees && <button className="td-btn-lien" onClick={ramener}>Tout remettre dans la liste</button>}
+                                        </div>
+                                    </div>
+                                    <Anneau faits={faits} restants={restants} />
+                                </section>
+
+                                <div className="td-kpis" role="group" aria-label="Filtrer les tâches">
+                                    {KPIS.map(([k, lib, val, I]) => (
+                                        <button key={k} className={`td-kpi${filtre === k ? ' actif' : ''}`} onClick={() => setFiltre(k)} aria-pressed={filtre === k}>
+                                            <span className="td-kpi-ico"><I cls="td-icone" /></span>
+                                            <span><span className="td-kpi-val"><Compteur valeur={val} /></span><span className="td-kpi-lib">{lib}</span></span>
+                                        </button>
+                                    ))}
                                 </div>
 
-                                <div className="recherche-taches">
-                                    <input type="search" value={recherche} onChange={(e) => setRecherche(e.target.value)}
-                                        placeholder="Rechercher un prospect, un téléphone, une ville, un bien…"
-                                        aria-label="Rechercher dans la liste À faire" />
-                                    {recherche && <button type="button" className="effacer" onClick={() => setRecherche('')} aria-label="Effacer la recherche">×</button>}
+                                {frise.length > 0 && !voirReportees && filtre !== 'appels' && filtre !== 'emails' && mots.length === 0 && (
+                                    <section className="td-frise" aria-label="Visites à venir">
+                                        <h2 className="td-titre-bloc">Visites <span className="nb">{frise.length}</span></h2>
+                                        <div className="td-frise-liste">
+                                            {frise.map((t) => {
+                                                const jourRdv = new Date(t.rdv.debut).toLocaleDateString('en-CA');
+                                                const classe = t.rdv.passe ? 'passee' : (jourRdv === data.date ? 'auj' : 'demain');
+                                                return (
+                                                    <button key={t.lead.id} className={`td-rdv ${classe}`} onClick={() => aller(t)}>
+                                                        <span className="td-rdv-heure">{heureCourte(t.rdv.debut)}</span>
+                                                        <span>
+                                                            <span className="td-rdv-nom">{t.lead.name}</span>
+                                                            <span className="td-rdv-bien">{t.rdv.passe ? 'Faite · notez le retour' : (classe === 'demain' ? 'Demain' : "Aujourd'hui")}{t.rdv.bien ? ` · ${t.rdv.bien}` : ''}</span>
+                                                        </span>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </section>
+                                )}
+
+                                <div ref={refFocus} style={{ scrollMarginTop: 90 }}>
+                                    {focus && <Focus key={focus.lead.id} t={focus} rang={visibles.indexOf(focus) + 1} total={visibles.length} user={user}
+                                        onFait={faire} onReporter={reporter} onPasser={passer} enCours={enCours} sortant={sortants.includes(focus.lead.id)} />}
+                                </div>
+
+                                <div className="td-outils">
+                                    <div className="td-recherche">
+                                        <IcoLoupe cls="loupe" />
+                                        <input type="search" value={recherche} onChange={(e) => setRecherche(e.target.value)}
+                                            placeholder="Rechercher un prospect, un téléphone, une ville, un bien…"
+                                            aria-label="Rechercher dans la liste À faire" />
+                                        {recherche && <button type="button" className="effacer" onClick={() => setRecherche('')} aria-label="Effacer la recherche">×</button>}
+                                    </div>
+                                    {filtreActif && <button className="td-btn-lien" onClick={() => { setFiltre('tout'); setRecherche(''); }}>Tout afficher</button>}
                                 </div>
                                 {mots.length > 0 && (
-                                    <p className="nb-resultats" role="status">
+                                    <p className="td-nb-resultats" role="status">
                                         {visibles.length + aVenir.length === 0 ? 'Aucun résultat' : `${visibles.length + aVenir.length} résultat${visibles.length + aVenir.length > 1 ? 's' : ''}`} pour « {recherche.trim()} ».
                                     </p>
                                 )}
 
-                                <div className="filtres-taches" role="group" aria-label="Filtrer les tâches">
-                                    {[['tout', 'Tout'], ['appels', 'Appels'], ['emails', 'E-mails'], ['visites', 'Visites']].map(([k, l]) => (
-                                        <button key={k} className={filtre === k ? 'actif' : ''} onClick={() => setFiltre(k)}>{l}</button>
-                                    ))}
-                                    <span className="espace"></span>
-                                    {nbReportees > 0 && (
-                                        <button className={voirReportees ? 'actif' : ''} onClick={() => setVoirReportees(!voirReportees)}>
-                                            {voirReportees ? 'Revenir à la liste' : `Reportées à demain (${nbReportees})`}
-                                        </button>
-                                    )}
-                                    {voirReportees && <button onClick={ramener}>Tout remettre dans la liste</button>}
-                                </div>
-
                                 {visibles.length === 0 && aVenir.length === 0 ? (
-                                    <div className="panel">
-                                        <div className="empty-state">
-                                            {mots.length > 0
-                                                ? <>Aucun résultat pour « {recherche.trim()} ».</>
+                                    <div className="td-vide">
+                                        {mots.length > 0
+                                            ? <span className="gros">Aucun résultat</span>
+                                            : voirReportees
+                                                ? <span className="gros">Rien de reporté</span>
                                                 : filtre === 'visites'
-                                                    ? <>Aucune visite programmée pour l'instant.<br />Les rendez-vous pris par vos prospects ou fixés depuis une fiche apparaîtront ici.</>
+                                                    ? <><span className="gros">Aucune visite programmée</span>Les rendez-vous pris par vos prospects ou fixés depuis une fiche apparaîtront ici.</>
                                                     : taches.length === 0
-                                                        ? <>Rien à faire en priorité aujourd'hui.<br />Les nouveaux prospects, relances et demandes de visite apparaîtront ici dès qu'il y en aura.</>
-                                                        : <>Aucune tâche dans cette vue.</>}
-                                            <br /><a href="/dashboard.html" style={{ color: 'var(--sage-700)' }}>Ouvrir le tableau de bord</a>
-                                        </div>
+                                                        ? <><span className="gros">{faits > 0 ? 'Tout est fait, bravo.' : "Rien à faire en priorité aujourd'hui."}</span>Les nouveaux prospects, relances et demandes de visite apparaîtront ici dès qu'il y en aura.</>
+                                                        : <span className="gros">Aucune tâche dans cette vue</span>}
+                                        <br /><a href="/dashboard.html">Ouvrir le tableau de bord</a>
                                     </div>
-                                ) : voirReportees ? (
-                                    visibles.map((t) => <Carte key={t.lead.id} t={t} user={user} onFait={faire} onReporter={reporter} enCours={enCours} />)
                                 ) : (
-                                    GROUPES.map(([code, titre, aide]) => {
-                                        const liste = visibles.filter((t) => t.priorite === code);
-                                        if (liste.length === 0) return null;
-                                        return (
-                                            <section key={code}>
-                                                <h2 className="groupe-titre">{titre} <span className="nb">{liste.length}</span></h2>
-                                                <p className="field-hint" style={{ marginTop: -8, marginBottom: 14 }}>{aide}</p>
-                                                {liste.map((t) => <Carte key={t.lead.id} t={t} user={user} onFait={faire} onReporter={reporter} enCours={enCours} />)}
-                                            </section>
-                                        );
-                                    })
+                                    <>
+                                        {GROUPES.map(([code, titre, aide]) => {
+                                            const liste = autres.filter((t) => t.priorite === code);
+                                            if (liste.length === 0) return null;
+                                            const ouvert = voirReportees || mots.length > 0 || ouverts[code];
+                                            return (
+                                                <section className="td-groupe" key={code}>
+                                                    <button className="td-groupe-tete" aria-expanded={ouvert} onClick={() => setOuverts({ ...ouverts, [code]: !ouverts[code] })}>
+                                                        <span className={`td-pt ${code}`}></span>
+                                                        <h2>{titre}</h2>
+                                                        <span className="nb">{liste.length}</span>
+                                                        <span className="aide">{aide}</span>
+                                                        <IcoChev cls="chev" />
+                                                    </button>
+                                                    {ouvert && liste.map((t) => (
+                                                        <Ligne key={t.lead.id} t={t} user={user} ouverte={ouverteId === t.lead.id}
+                                                            onBascule={() => setOuverteId(ouverteId === t.lead.id ? null : t.lead.id)}
+                                                            onFait={faire} onReporter={reporter} onMettreEnAvant={() => mettreEnAvant(t)}
+                                                            enCours={enCours} sortant={sortants.includes(t.lead.id)} />
+                                                    ))}
+                                                </section>
+                                            );
+                                        })}
+                                    </>
                                 )}
                                 {aVenir.length > 0 && (
-                                    <section>
-                                        <h2 className="groupe-titre">Visites à venir <span className="nb">{aVenir.length}</span></h2>
-                                        <p className="field-hint" style={{ marginTop: -8, marginBottom: 14 }}>Rendez-vous confirmés dans plus de 48 heures, par ordre de date.</p>
+                                    <section className="td-groupe">
+                                        <h2 className="td-titre-bloc" style={{ fontSize: 20 }}>Visites à venir <span className="nb">{aVenir.length}</span></h2>
+                                        <p className="field-hint" style={{ marginTop: -4, marginBottom: 12 }}>Rendez-vous confirmés dans plus de 48 heures, par ordre de date.</p>
                                         {aVenir.map((v) => <LigneVisite key={v.lead.id + v.debut} v={v} />)}
                                     </section>
                                 )}
-                                {data.reste > 0 && <p className="field-hint">… et {data.reste} autre{data.reste > 1 ? 's' : ''} prospect{data.reste > 1 ? 's' : ''} moins prioritaire{data.reste > 1 ? 's' : ''}, qui apparaîtront quand cette liste aura avancé.</p>}
+                                {data.reste > 0 && <p className="td-rest">… et {data.reste} autre{data.reste > 1 ? 's' : ''} prospect{data.reste > 1 ? 's' : ''} moins prioritaire{data.reste > 1 ? 's' : ''}, qui apparaîtront quand cette liste aura avancé.</p>}
                             </>
                         )}
                     </div>
+                    {message && <div className="td-toast" role="status">{message}</div>}
                 </>
             );
         }
